@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useMemo, useCallback, useSyncExternalStore } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
 const COLLAPSE_KEY_PREFIX = 'alchimie-collapse-';
@@ -9,8 +9,73 @@ interface CollapsibleSectionProps {
   id: string;
   title: string;
   children: React.ReactNode;
-  previewLines?: number; // number of direct children to show as preview (default: 2)
+  previewLines?: number;
   defaultCollapsed?: boolean;
+}
+
+/* ── Create a collapse store for a given key ── */
+function createCollapseStore(key: string, defaultCollapsed: boolean) {
+  let listeners: Array<() => void> = [];
+
+  function subscribe(cb: () => void) {
+    listeners.push(cb);
+    return () => { listeners = listeners.filter(l => l !== cb); };
+  }
+
+  function getSnapshot(): boolean {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) return saved === 'true';
+    } catch { /* ignore */ }
+    return defaultCollapsed;
+  }
+
+  function getServerSnapshot(): boolean {
+    return true; // always collapsed on server → no hydration mismatch
+  }
+
+  function toggle() {
+    try { localStorage.setItem(key, String(!getSnapshot())); } catch { /* ignore */ }
+    listeners.forEach(l => l());
+  }
+
+  return { subscribe, getSnapshot, getServerSnapshot, toggle };
+}
+
+/* ── Height observer store using ResizeObserver ── */
+function createHeightStore() {
+  let listeners: Array<() => void> = [];
+  let height = 0;
+  let observer: ResizeObserver | null = null;
+  let el: HTMLElement | null = null;
+
+  function subscribe(cb: () => void) {
+    listeners.push(cb);
+    return () => { listeners = listeners.filter(l => l !== cb); };
+  }
+
+  function getSnapshot() { return height; }
+  function getServerSnapshot() { return 0; }
+
+  function observe(element: HTMLElement | null) {
+    if (observer && el) observer.unobserve(el);
+    el = element;
+    if (!el) return;
+    observer = new ResizeObserver(() => {
+      height = el ? el.scrollHeight : 0;
+      listeners.forEach(l => l());
+    });
+    observer.observe(el);
+    height = el.scrollHeight;
+  }
+
+  function disconnect() {
+    if (observer && el) observer.unobserve(el);
+    observer = null;
+    el = null;
+  }
+
+  return { subscribe, getSnapshot, getServerSnapshot, observe, disconnect };
 }
 
 export default function CollapsibleSection({
@@ -20,45 +85,46 @@ export default function CollapsibleSection({
   previewLines = 2,
   defaultCollapsed = false,
 }: CollapsibleSectionProps) {
-  const [isCollapsed, setIsCollapsed] = useState(() => {
-    if (typeof window === 'undefined') return defaultCollapsed;
-    try {
-      const saved = localStorage.getItem(`${COLLAPSE_KEY_PREFIX}${id}`);
-      if (saved !== null) return saved === 'true';
-    } catch { /* ignore */ }
-    return defaultCollapsed;
-  });
-  const [contentHeight, setContentHeight] = useState(0);
-  const [previewHeight, setPreviewHeight] = useState(0);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
+  const key = `${COLLAPSE_KEY_PREFIX}${id}`;
 
-  // Save state to localStorage on change
-  useEffect(() => {
-    try {
-      localStorage.setItem(`${COLLAPSE_KEY_PREFIX}${id}`, String(isCollapsed));
-    } catch { /* ignore */ }
-  }, [isCollapsed, id]);
+  const collapseStore = useMemo(
+    () => createCollapseStore(key, defaultCollapsed),
+    [key, defaultCollapsed]
+  );
 
-  // Measure content height on mount and children change
-  useEffect(() => {
-    const measure = () => {
-      if (contentRef.current) {
-        setContentHeight(contentRef.current.scrollHeight);
-      }
-      if (previewRef.current) {
-        setPreviewHeight(previewRef.current.scrollHeight);
-      }
-    };
-    measure();
-    // Re-measure after layout settles
-    const t = setTimeout(measure, 100);
-    return () => clearTimeout(t);
-  }, [children]);
+  const isCollapsed = useSyncExternalStore(
+    collapseStore.subscribe,
+    collapseStore.getSnapshot,
+    collapseStore.getServerSnapshot
+  );
 
   const toggle = useCallback(() => {
-    setIsCollapsed(prev => !prev);
-  }, []);
+    collapseStore.toggle();
+  }, [collapseStore]);
+
+  // Height stores for animation
+  const contentHeightStore = useMemo(() => createHeightStore(), []);
+  const previewHeightStore = useMemo(() => createHeightStore(), []);
+
+  const contentHeight = useSyncExternalStore(
+    contentHeightStore.subscribe,
+    contentHeightStore.getSnapshot,
+    contentHeightStore.getServerSnapshot
+  );
+
+  const previewHeight = useSyncExternalStore(
+    previewHeightStore.subscribe,
+    previewHeightStore.getSnapshot,
+    previewHeightStore.getServerSnapshot
+  );
+
+  const observeContent = useCallback((el: HTMLElement | null) => {
+    contentHeightStore.observe(el);
+  }, [contentHeightStore]);
+
+  const observePreview = useCallback((el: HTMLElement | null) => {
+    previewHeightStore.observe(el);
+  }, [previewHeightStore]);
 
   // Get child elements as array
   const childArray = Array.isArray(children) ? children : [children];
@@ -66,6 +132,7 @@ export default function CollapsibleSection({
   const remainingChildren = childArray.slice(previewLines);
 
   const hasOverflow = childArray.length > previewLines;
+  const animatedMaxHeight = Math.max(contentHeight - previewHeight, 0);
 
   return (
     <div className="collapsible-section">
@@ -93,20 +160,22 @@ export default function CollapsibleSection({
       {/* Content */}
       <div id={`collapsible-content-${id}`}>
         {/* Preview (always visible) */}
-        <div ref={previewRef}>
+        <div ref={observePreview}>
           {previewChildren}
         </div>
 
         {/* Collapsible content */}
         {hasOverflow && (
           <div
+            ref={observeContent}
             style={{
-              maxHeight: isCollapsed ? '0px' : `${Math.max(contentHeight - previewHeight, 0)}px`,
+              maxHeight: isCollapsed ? '0px' : `${animatedMaxHeight}px`,
               overflow: 'hidden',
-              transition: 'max-height 0.4s ease-in-out, opacity 0.3s ease-in-out',
+              transition: animatedMaxHeight > 0
+                ? 'max-height 0.4s ease-in-out, opacity 0.3s ease-in-out'
+                : 'none',
               opacity: isCollapsed ? 0 : 1,
             }}
-            ref={contentRef}
           >
             {remainingChildren}
           </div>

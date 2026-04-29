@@ -844,3 +844,37 @@ Stage Summary:
 - All interactive elements verified working: nav, search, timers, theme, sidebar
 - No alignment or centering issues found in any section
 - Lint passes clean, no console errors
+
+---
+Task ID: 13
+Agent: Main
+Task: Fix hydration mismatch error + enlarge exercise textareas
+
+Work Log:
+- Fixed hydration mismatch in CollapsibleSection.tsx
+  - Root cause: useState lazy initializer reading localStorage returned different values on server vs client (server always got `defaultCollapsed`, client could get saved `true`/`false`)
+  - This caused aria-expanded, chevron icon (ChevronDown vs ChevronUp), and text ("Voir plus" vs "Voir moins") to mismatch
+  - Solution: Rewrote using `useSyncExternalStore` with a server snapshot that always returns `true` (collapsed)
+  - Created `createCollapseStore` factory with localStorage-backed subscribe/getSnapshot/getServerSnapshot/toggle
+  - Created `createHeightStore` using ResizeObserver for animation heights (avoids useEffect + setState)
+  - Used `useMemo` for stable store creation, `useCallback` for toggle
+  - No useEffect with setState, no refs accessed during render — passes strict React 19 compiler lint
+
+- Enlarged exercise textareas (WritingArea component)
+  - Increased min-h from 140px to 200px
+  - Increased default rows from 5 to 6
+  - Increased padding from p-[18px] to p-5 (20px)
+  - Increased border-radius from 10px to 12px
+  - Added leading-relaxed for better line spacing
+  - Updated rows={3} instances to rows={4} for "État avant et après" and "Résistances et difficultés" fields
+
+Files Modified:
+- src/components/book/CollapsibleSection.tsx (full rewrite using useSyncExternalStore + ResizeObserver)
+- src/components/book/BookSections.tsx (WritingArea min-h, padding, rows increases)
+
+Stage Summary:
+- Hydration error fully resolved — no more server/client mismatch for collapsible sections
+- All collapsible sections (Noms Divins, Dhikr Cœur, Séance Nocturne, Programme 40 Jours) render correctly
+- Exercise textareas are now 43% taller (200px vs 140px) with better padding
+- Lint passes clean: 0 errors / 0 warnings
+- No console errors after reload

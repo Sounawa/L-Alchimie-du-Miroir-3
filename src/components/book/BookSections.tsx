@@ -130,11 +130,11 @@ function ExerciseBox({ title = 'Exercice Pratique', children }: { title?: string
   );
 }
 
-function WritingArea({ placeholder = 'Écrivez vos réflexions ici...', rows = 5 }: { placeholder?: string; rows?: number }) {
+function WritingArea({ placeholder = 'Écrivez vos réflexions ici...', rows = 6 }: { placeholder?: string; rows?: number }) {
   return (
     <div className="writing-area-wrapper relative">
       <textarea
-        className="writing-area w-full min-h-[140px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[10px] p-[18px] text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-base resize-y outline-none transition-all duration-300 focus:border-solid"
+        className="writing-area w-full min-h-[200px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[12px] p-5 text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-base leading-relaxed resize-y outline-none transition-all duration-300 focus:border-solid"
         placeholder={placeholder}
         rows={rows}
       />
@@ -636,7 +636,7 @@ export function PartEA_PointNoir() {
             <label className="block font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)] uppercase tracking-wider mb-2">
               État avant et après
             </label>
-            <WritingArea placeholder="Comment étiez-vous avant ? Et comment vous sentez-vous maintenant ?" rows={3} />
+            <WritingArea placeholder="Comment étiez-vous avant ? Et comment vous sentez-vous maintenant ?" rows={4} />
           </div>
         </div>
       </ExerciseBox>
@@ -952,7 +952,7 @@ export function PartEC_DhikrCoeur() {
             <label className="block font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)] uppercase tracking-wider mb-2">
               Résistances et difficultés
             </label>
-            <WritingArea placeholder="Qu'est-ce qui a freiné votre progression ?" rows={3} />
+            <WritingArea placeholder="Qu'est-ce qui a freiné votre progression ?" rows={4} />
           </div>
         </div>
       </ExerciseBox>
