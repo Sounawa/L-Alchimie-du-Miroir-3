@@ -491,7 +491,7 @@ export default function Home() {
 
     const revealElements = document.querySelectorAll('.section-reveal');
     revealElements.forEach((el) => observer.observe(el));
-    // Also compute reading times once after sections are rendered
+    // Compute reading times once after sections are rendered
     refreshReadingTimes();
     return () => observer.disconnect();
   }, []);
@@ -531,22 +531,6 @@ export default function Home() {
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, [markSectionVisited, markSectionCompleted, addSectionVisit]);
-
-  /* ─── Section scroll reveal via IntersectionObserver ─── */
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
-    );
-    document.querySelectorAll('.section-reveal').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
 
   const scrollToSection = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -954,9 +938,9 @@ export default function Home() {
           className={`bg-gradient-to-b from-[var(--bg-secondary)] to-[var(--bg-primary)] rounded-md overflow-hidden relative z-10 shadow-[var(--shadow-deep)]${focusMode ? ' focus-glow' : ''}`}
           style={{ fontSize: `${fontSize.size}px` }}
         >
-          <div className="section-reveal" data-reveal-index="0"><CoverPage /></div>
-          <div className="section-reveal" data-reveal-index="1"><WarningPage /></div>
-          <div className="section-reveal" data-reveal-index="2"><TableOfContents /></div>
+          <div className="section-reveal relative" data-reveal-index="0"><CoverPage /></div>
+          <div className="section-reveal relative" data-reveal-index="1"><WarningPage /><SectionNoteButton sectionId="avertissement" sectionLabel="Avertissement" hasNote={hasNote('avertissement')} onClick={() => openNoteDialog('avertissement')} /></div>
+          <div className="section-reveal relative" data-reveal-index="2"><TableOfContents /><SectionNoteButton sectionId="sommaire" sectionLabel="Sommaire" hasNote={hasNote('sommaire')} onClick={() => openNoteDialog('sommaire')} /></div>
           {totalReadingTime > 0 && (
             <div className="px-6 md:px-[65px] py-2 text-center">
               <p className="font-[family-name:var(--font-inter)] text-[11px] text-[var(--text-muted)] tracking-wider">
@@ -964,7 +948,7 @@ export default function Home() {
               </p>
             </div>
           )}
-          <div className="section-reveal" data-reveal-index="3"><Introduction /></div>
+          <div className="section-reveal relative" data-reveal-index="3"><Introduction /><SectionNoteButton sectionId="introduction" sectionLabel="Introduction" hasNote={hasNote('introduction')} onClick={() => openNoteDialog('introduction')} /></div>
           {/* ─── Part A Transition ─── */}
           <div className="part-transition no-print">
             <div className="part-transition-line" />
@@ -975,10 +959,10 @@ export default function Home() {
             <span className="part-transition-dot" />
             <div className="part-transition-line" />
           </div>
-          <div className="section-reveal" data-reveal-index="4"><PartEA_PointNoir /></div>
-          <div className="section-reveal" data-reveal-index="5"><PartEB_NomsDivins /></div>
-          <div className="section-reveal" data-reveal-index="6"><PartEC_DhikrCoeur /></div>
-          <div className="section-reveal" data-reveal-index="7"><PartED_EtatsSpirituels /></div>
+          <div className="section-reveal relative" data-reveal-index="4"><PartEA_PointNoir /><SectionNoteButton sectionId="point-noir" sectionLabel="A.1 Point Noir" hasNote={hasNote('point-noir')} onClick={() => openNoteDialog('point-noir')} /></div>
+          <div className="section-reveal relative" data-reveal-index="5"><PartEB_NomsDivins /><SectionNoteButton sectionId="noms-divins" sectionLabel="A.2 Noms Divins" hasNote={hasNote('noms-divins')} onClick={() => openNoteDialog('noms-divins')} /></div>
+          <div className="section-reveal relative" data-reveal-index="6"><PartEC_DhikrCoeur /><SectionNoteButton sectionId="dhikr-coeur" sectionLabel="A.3 Dhikr Cœur" hasNote={hasNote('dhikr-coeur')} onClick={() => openNoteDialog('dhikr-coeur')} /></div>
+          <div className="section-reveal relative" data-reveal-index="7"><PartED_EtatsSpirituels /><SectionNoteButton sectionId="etats-spirituels" sectionLabel="A.4 États Spirituels" hasNote={hasNote('etats-spirituels')} onClick={() => openNoteDialog('etats-spirituels')} /></div>
           {/* ─── Part B Transition ─── */}
           <div className="part-transition no-print">
             <div className="part-transition-line" />
@@ -989,9 +973,9 @@ export default function Home() {
             <span className="part-transition-dot" />
             <div className="part-transition-line" />
           </div>
-          <div className="section-reveal" data-reveal-index="8"><PartCA_QiyamAlLayl /></div>
-          <div className="section-reveal" data-reveal-index="9"><PartCB_SeanceNocturne /></div>
-          <div className="section-reveal" data-reveal-index="10"><PartCC_Programme40Jours /></div>
+          <div className="section-reveal relative" data-reveal-index="8"><PartCA_QiyamAlLayl /><SectionNoteButton sectionId="qiyam-al-layl" sectionLabel="B.1 Qiyām al-Layl" hasNote={hasNote('qiyam-al-layl')} onClick={() => openNoteDialog('qiyam-al-layl')} /></div>
+          <div className="section-reveal relative" data-reveal-index="9"><PartCB_SeanceNocturne /><SectionNoteButton sectionId="seance-nocturne" sectionLabel="B.2 Séance Nocturne" hasNote={hasNote('seance-nocturne')} onClick={() => openNoteDialog('seance-nocturne')} /></div>
+          <div className="section-reveal relative" data-reveal-index="10"><PartCC_Programme40Jours /><SectionNoteButton sectionId="programme-40-jours" sectionLabel="B.3 Programme 40 Jours" hasNote={hasNote('programme-40-jours')} onClick={() => openNoteDialog('programme-40-jours')} /></div>
           {/* ─── Annexes Transition ─── */}
           <div className="part-transition no-print">
             <div className="part-transition-line" />
@@ -1002,25 +986,9 @@ export default function Home() {
             <span className="part-transition-dot" />
             <div className="part-transition-line" />
           </div>
-          <div className="section-reveal" data-reveal-index="11"><Annexes /></div>
-          <div className="section-reveal" data-reveal-index="12"><BackCover /></div>
+          <div className="section-reveal relative" data-reveal-index="11"><Annexes /><SectionNoteButton sectionId="annexes" sectionLabel="Annexes" hasNote={hasNote('annexes')} onClick={() => openNoteDialog('annexes')} /></div>
+          <div className="section-reveal relative" data-reveal-index="12"><BackCover /></div>
         </div>
-        </div>
-
-        {/* ─── Section Note Buttons Overlay ─── */}
-        <div className="max-w-[960px] mx-auto no-print">
-          {navSections.filter(s => s.id !== 'cover' && s.id !== 'quatrieme-de-couverture').map((section) => {
-            const sectionLabel = navSections.find(s => s.id === section.id)?.label ?? section.id;
-            return (
-              <SectionNoteButton
-                key={section.id}
-                sectionId={section.id}
-                sectionLabel={sectionLabel}
-                hasNote={hasNote(section.id)}
-                onClick={() => openNoteDialog(section.id)}
-              />
-            );
-          })}
         </div>
 
         {/* ─── Footer ─── */}
@@ -1051,33 +1019,33 @@ export default function Home() {
       </main>
 
       {/* ─── Mobile Bottom Navigation Bar ─── */}
-      <nav className={`mobile-bottom-nav no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around h-[60px] border-t border-[var(--border-subtle)]${focusMode ? ' hidden' : ''}`}
-        style={{ background: 'rgba(13,17,23,0.95)', backdropFilter: 'blur(12px) saturate(180%)' }}
+      <nav className={`mobile-bottom-nav no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around border-t border-[var(--border-subtle)]${focusMode ? ' hidden' : ''}`}
+        style={{ background: 'rgba(13,17,23,0.95)', backdropFilter: 'blur(12px) saturate(180%)', minHeight: '60px', paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
         <button
           onClick={() => scrollToSection('cover')}
-          className={`mobile-bottom-nav-item relative flex flex-col items-center gap-0.5 py-1 px-3 ${activeSection === 'cover' || activeSection === 'introduction' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
+          className={`mobile-bottom-nav-item relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] min-w-[44px] px-3 ${activeSection === 'cover' || activeSection === 'introduction' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
         >
           <BookOpen className="size-5" />
           <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-wider">Accueil</span>
         </button>
         <button
           onClick={() => scrollToSection('point-noir')}
-          className={`mobile-bottom-nav-item relative flex flex-col items-center gap-0.5 py-1 px-3 ${activeSection === 'point-noir' || activeSection === 'noms-divins' || activeSection === 'dhikr-coeur' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
+          className={`mobile-bottom-nav-item relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] min-w-[44px] px-3 ${activeSection === 'point-noir' || activeSection === 'noms-divins' || activeSection === 'dhikr-coeur' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
         >
           <Timer className="size-5" />
           <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-wider">Timers</span>
         </button>
         <button
           onClick={() => scrollToSection('dhikr-coeur')}
-          className={`mobile-bottom-nav-item relative flex flex-col items-center gap-0.5 py-1 px-3 ${activeSection === 'dhikr-coeur' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
+          className={`mobile-bottom-nav-item relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] min-w-[44px] px-3 ${activeSection === 'dhikr-coeur' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
         >
           <Hash className="size-5" />
           <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-wider">Dhikr</span>
         </button>
         <button
           onClick={() => setMobileNavOpen(true)}
-          className={`mobile-bottom-nav-item relative flex flex-col items-center gap-0.5 py-1 px-3 ${safeBookmarks.length > 0 ? 'text-[var(--gold-dark)]' : 'text-[var(--text-muted)]'}`}
+          className={`mobile-bottom-nav-item relative flex flex-col items-center justify-center gap-0.5 min-h-[44px] min-w-[44px] px-3 ${safeBookmarks.length > 0 ? 'text-[var(--gold-dark)]' : 'text-[var(--text-muted)]'}`}
         >
           <BookmarkCheck className="size-5" />
           <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-wider">Favoris</span>
@@ -1230,12 +1198,11 @@ function SectionNoteButton({ sectionId, sectionLabel, hasNote, onClick }: {
   return (
     <div
       className="group/note absolute top-3 right-3 z-20"
-      style={{ position: 'absolute' }}
       data-section-note={sectionId}
     >
       <button
         onClick={onClick}
-        className="p-2 rounded-lg transition-all duration-200 shadow-md opacity-0 group-hover/note:opacity-100 hover:scale-110 active:scale-95 focus:opacity-100"
+        className="p-2.5 rounded-lg transition-all duration-200 shadow-md opacity-0 group-hover/note:opacity-100 hover:scale-110 active:scale-95 focus:opacity-100"
         style={{
           background: hasNote
             ? 'rgba(0,212,255,0.15)'

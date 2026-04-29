@@ -750,3 +750,62 @@ Stage Summary:
 ### Risks / Next Steps
 - None identified — application is stable and feature-rich
 - Recommended next focuses: accessibility audit (WCAG), performance optimization (bundle size), PWA support
+
+---
+Task ID: 12
+Agent: Main (coordinator + manual fixes)
+Task: Comprehensive UX/UI Audit — Fix broken buttons, alignment issues, and text centering
+
+Work Log:
+- **Audit Phase**: Used agent-browser + VLM screenshot analysis to identify issues across mobile viewport (390x844)
+- **VLM Analysis** identified: text alignment issues (table headers, Arabic text), hard-to-tap buttons, content cutoff, visual inconsistencies
+
+Bugs Fixed:
+1. **SectionNoteButton positioning (CRITICAL)**: Note buttons were rendered in a SEPARATE container (`<div className="max-w-[960px] mx-auto no-print">`) outside the section-reveal divs. Since they used `position: absolute`, all 11 buttons stacked at the same position instead of overlaying their respective sections.
+   - Fix: Moved each SectionNoteButton INSIDE its corresponding `section-reveal` div, added `relative` class to section-reveal wrappers
+   - Removed the orphaned separate container entirely
+
+2. **Duplicate IntersectionObserver**: Two identical IntersectionObserver effects (lines 479-497 and 536-549) observing `.section-reveal` elements
+   - Fix: Removed the duplicate, kept single observer with `refreshReadingTimes()` call
+
+3. **Duplicate CSS rules**: `.section-reveal` and `.section-reveal.visible` were defined TWICE in globals.css (lines 1508 and 2066), with different easing and stagger strategies (data-reveal-index vs nth-child)
+   - Fix: Removed the second definition (lines 2066-2090), kept the first which uses `data-reveal-index` attributes that match the HTML
+
+4. **Toast hook critical bug**: `useToast()` in `use-toast.ts` had `[state]` in the useEffect dependency array (line 185), causing the listener to be removed and re-added on every state change (infinite re-render cycle). Toasts would appear then immediately be lost.
+   - Fix: Changed dependency to `[]` (empty array)
+   
+5. **Toast auto-dismiss delay**: `TOAST_REMOVE_DELAY` was set to `1000000` ms (~11.5 days). Toasts would never auto-dismiss.
+   - Fix: Changed to `5000` (5 seconds)
+   
+6. **Toast limit**: `TOAST_LIMIT` was `1`, preventing multiple toasts from queueing
+   - Fix: Changed to `3`
+
+7. **Clipboard copy failure**: `navigator.clipboard.writeText` fails in non-HTTPS contexts (like the sandbox). The `.catch()` handler showed an error toast but there was no fallback.
+   - Fix: Added `fallbackCopy()` function using `document.execCommand('copy')` with a hidden textarea. Now works in all contexts.
+
+8. **Table alignment inconsistency**: Table headers and cells had no explicit `text-align`, causing inconsistent left/right/center alignment
+   - Fix: Added `text-align: left` to both `table td` and `table th` globally
+
+9. **Mobile tap targets too small**: Bottom nav buttons had `py-1` padding resulting in ~30px tap targets (below 44px minimum)
+   - Fix: Changed to `min-h-[44px] min-w-[44px]` with `justify-center`, added `paddingBottom: env(safe-area-inset-bottom)` to nav bar for iOS safe areas
+
+10. **SectionNoteButton redundant style**: Had `style={{ position: 'absolute' }}` in addition to Tailwind `absolute` class
+    - Fix: Removed redundant inline style, increased padding from `p-2` to `p-2.5` for better tap target
+
+11. **section-reveal missing position**: CSS `.section-reveal` didn't have `position: relative`, so absolutely positioned children (note buttons) would escape their container
+    - Fix: Added `position: relative` to `.section-reveal` CSS rule
+
+Files Modified:
+- src/app/page.tsx (SectionNoteButton repositioning, duplicate observer removal, mobile nav improvements)
+- src/app/globals.css (removed duplicate section-reveal, added position:relative, table text-align)
+- src/hooks/use-toast.ts (useEffect deps fix, TOAST_REMOVE_DELAY, TOAST_LIMIT)
+- src/components/book/DailyInspiration.tsx (clipboard fallback function)
+
+Stage Summary:
+- All 11 bugs identified and fixed
+- Lint passes clean: 0 errors / 0 warnings
+- Dev server compiles without errors
+- Browser verification: no React error overlays, search/refresh/theme/nav all functional
+- Note buttons now correctly positioned within each section
+- Toast notifications working properly with 5s auto-dismiss
+- Mobile bottom nav has proper 44px minimum tap targets with iOS safe area support

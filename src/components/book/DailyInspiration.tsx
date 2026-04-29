@@ -105,6 +105,29 @@ function getDayOfYear(): number {
   return Math.floor(diff / (1000 * 60 * 60 * 24));
 }
 
+function fallbackCopy(text: string, toast: ReturnType<typeof useToast>['toast']) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast({
+      title: 'Citation copiée !',
+      description: 'La citation a été copiée dans le presse-papiers.',
+    });
+  } catch {
+    toast({
+      title: 'Erreur',
+      description: 'Impossible de copier la citation.',
+      variant: 'destructive',
+    });
+  }
+}
+
 // No-op subscribe for useSyncExternalStore (no external subscription needed)
 const noopSubscribe = () => () => {};
 
@@ -133,19 +156,19 @@ export default function DailyInspiration() {
     parts.push(`« ${verse.french} »`);
     parts.push(`— ${verse.source}`);
     const text = parts.join('\n');
-    navigator.clipboard.writeText(text).then(() => {
-      toast({
-        title: 'Citation copiée !',
-        description: 'La citation a été copiée dans le presse-papiers.',
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        toast({
+          title: 'Citation copiée !',
+          description: 'La citation a été copiée dans le presse-papiers.',
+        });
+      }).catch(() => {
+        fallbackCopy(text, toast);
       });
-    }).catch(() => {
-      // Fallback for clipboard API failure
-      toast({
-        title: 'Erreur',
-        description: 'Impossible de copier la citation.',
-        variant: 'destructive',
-      });
-    });
+    } else {
+      fallbackCopy(text, toast);
+    }
   }, [verse, toast]);
 
   const refresh = useCallback(() => {

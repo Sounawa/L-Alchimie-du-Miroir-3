@@ -1315,11 +1315,13 @@ table tbody tr:hover {
 table td {
   padding: 0.875rem 1.25rem !important;
   vertical-align: middle;
+  text-align: left;
 }
 
 table th {
   padding: 0.9rem 1.25rem !important;
   vertical-align: middle;
+  text-align: left;
 }
 
 /* ──────────────────────── ENHANCED SIDEBAR VISUAL ──────────────────────── */
@@ -1506,6 +1508,7 @@ aside > div:last-child::before {
 }
 
 .section-reveal {
+  position: relative;
   opacity: 0;
   transform: translateY(30px);
   transition: opacity 0.6s ease, transform 0.6s ease;
@@ -2062,32 +2065,6 @@ input[type="radio"]:active {
     transform: translateY(0);
   }
 }
-
-.section-reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.section-reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Stagger delays via inline style --transition-delay */
-.section-reveal.visible:nth-child(2) { transition-delay: 0.05s; }
-.section-reveal.visible:nth-child(3) { transition-delay: 0.1s; }
-.section-reveal.visible:nth-child(4) { transition-delay: 0.15s; }
-.section-reveal.visible:nth-child(5) { transition-delay: 0.2s; }
-.section-reveal.visible:nth-child(6) { transition-delay: 0.25s; }
-.section-reveal.visible:nth-child(7) { transition-delay: 0.3s; }
-.section-reveal.visible:nth-child(8) { transition-delay: 0.35s; }
-.section-reveal.visible:nth-child(9) { transition-delay: 0.4s; }
-.section-reveal.visible:nth-child(10) { transition-delay: 0.45s; }
-.section-reveal.visible:nth-child(11) { transition-delay: 0.5s; }
-.section-reveal.visible:nth-child(12) { transition-delay: 0.55s; }
-.section-reveal.visible:nth-child(13) { transition-delay: 0.6s; }
 
 /* ──────────────────────── DAILY INSPIRATION ENHANCED ──────────────────────── */
 
