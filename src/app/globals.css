@@ -331,13 +331,12 @@
 /* Exercise box shimmer border */
 .exercise-box {
   position: relative;
-  overflow: hidden;
 }
 
 .exercise-box::after {
   content: '';
   position: absolute;
-  inset: -2px;
+  inset: 0;
   border-radius: inherit;
   background: linear-gradient(
     90deg,
