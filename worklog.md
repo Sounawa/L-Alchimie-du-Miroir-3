@@ -809,3 +809,38 @@ Stage Summary:
 - Note buttons now correctly positioned within each section
 - Toast notifications working properly with 5s auto-dismiss
 - Mobile bottom nav has proper 44px minimum tap targets with iOS safe area support
+
+---
+Task ID: 12
+Agent: Main
+Task: Fix cover page centering and perform UX/UI audit
+
+Work Log:
+- Diagnosed cover page centering issue using agent-browser
+- Root cause: `.islamic-pattern-bg > *` CSS rule was setting `position: relative` on the SVG ornament, overriding Tailwind's `absolute` class due to equal CSS specificity
+- This caused the SVG to participate in flex layout, pushing the content div to the right edge of the container
+- Fixed by: (a) adding `style={{ position: 'absolute' }}` inline style on the SVG for guaranteed positioning, (b) updating `.islamic-pattern-bg > *` selector to exclude elements with inline absolute positioning
+- Removed horizontal padding from cover and back cover sections via `noPadding` prop on PageSection
+- Added `px-6` to inner content divs for proper spacing
+- Changed warning callout from `text-left` to `text-center` with `justify-center` for consistent centering
+- Performed comprehensive UX/UI audit:
+  - Desktop (1440px): Cover perfectly centered (content center = cover center = 844px)
+  - Mobile (iPhone 14): All content properly centered
+  - Navigation buttons: All 13 sidebar nav items work correctly
+  - Search dialog (Ctrl+K): Opens, searches, shows results correctly
+  - Timer buttons: "Commencer" starts timer (verified: shows "14:58 En cours"), "Réinitialiser" resets
+  - Theme toggle, sidebar collapse, focus mode: All functional
+  - All sections checked (Cover, Warning, Sommaire, Point Noir, Noms Divins): Proper alignment
+  - No hydration errors in console
+  - No JavaScript errors
+
+Files Modified:
+- src/components/book/BookSections.tsx (PageSection noPadding prop, CoverPage SVG inline style, BackCover noPadding, warning callout centering)
+- src/app/globals.css (.islamic-pattern-bg > * selector updated to exclude inline-positioned elements)
+
+Stage Summary:
+- Cover page content is now perfectly centered both on desktop and mobile
+- Root cause was CSS specificity conflict between `.islamic-pattern-bg > *` and Tailwind's `absolute` utility
+- All interactive elements verified working: nav, search, timers, theme, sidebar
+- No alignment or centering issues found in any section
+- Lint passes clean, no console errors

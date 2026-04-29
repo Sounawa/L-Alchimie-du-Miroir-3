@@ -193,11 +193,11 @@ function PhaseCard({ icon, title, description }: { icon: React.ReactNode; title:
   );
 }
 
-function PageSection({ id, children, className = '', style }: { id: string; children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+function PageSection({ id, children, className = '', style, noPadding = false }: { id: string; children: React.ReactNode; className?: string; style?: React.CSSProperties; noPadding?: boolean }) {
   return (
     <section
       id={id}
-      className={`page-section px-6 md:px-[65px] py-[50px] md:py-[70px] border-b border-[var(--border-subtle)] relative ${className}`}
+      className={`page-section ${noPadding ? 'py-0' : 'px-6 md:px-[65px] py-[50px] md:py-[70px]'} border-b border-[var(--border-subtle)] relative ${className}`}
       style={style}
     >
       {children}
@@ -211,6 +211,7 @@ export function CoverPage() {
   return (
     <PageSection
       id="cover"
+      noPadding
       className="islamic-pattern-bg min-h-screen flex items-center justify-center overflow-hidden"
       style={{
         background:
@@ -223,7 +224,8 @@ export function CoverPage() {
     >
       {/* ── SVG Islamic Geometric Ornament Frame ── */}
       <svg
-        className="absolute inset-0 w-full h-full pointer-events-none select-none"
+        className="inset-0 w-full h-full pointer-events-none select-none"
+        style={{ position: 'absolute' }}
         viewBox="0 0 1000 1000"
         preserveAspectRatio="xMidYMid slice"
         xmlns="http://www.w3.org/2000/svg"
@@ -301,9 +303,9 @@ export function CoverPage() {
         </g>
       </svg>
 
-      <div className="text-center max-w-2xl mx-auto">
+      <div className="text-center max-w-2xl mx-auto px-6">
         {/* Radial gradient glow behind the moon */}
-        <div className="relative inline-block mb-7">
+        <div className="relative inline-block mb-8">
           <div
             className="absolute inset-0 rounded-full"
             style={{
@@ -354,8 +356,8 @@ export function CoverPage() {
         </p>
 
         {/* Warning */}
-        <div className="callout bg-[rgba(181,131,141,0.1)] border border-[var(--danger-rose)] p-5 rounded-[14px] text-left max-w-lg mx-auto mb-12">
-          <p className="text-[var(--danger-rose)] text-sm font-[family-name:var(--font-inter)] font-medium flex items-center gap-2">
+        <div className="callout bg-[rgba(181,131,141,0.1)] border border-[var(--danger-rose)] p-5 rounded-[14px] text-center max-w-lg mx-auto mb-12">
+          <p className="text-[var(--danger-rose)] text-sm font-[family-name:var(--font-inter)] font-medium flex items-center justify-center gap-2">
             <AlertTriangle className="size-4 flex-shrink-0" />
             Ce guide est réservé aux pratiquants ayant complété les Niveaux 1 et 2.
           </p>
@@ -1471,12 +1473,13 @@ export function BackCover() {
   return (
     <PageSection
       id="quatrieme-de-couverture"
+      noPadding
       className="islamic-pattern-bg min-h-[70vh] flex items-center justify-center text-center"
       style={{
         background: 'radial-gradient(ellipse at 50% 50%, rgba(77,28,107,0.2) 0%, transparent 60%), radial-gradient(ellipse at 30% 70%, rgba(201,162,39,0.06) 0%, transparent 50%)',
       }}
     >
-      <div className="max-w-xl mx-auto">
+      <div className="max-w-xl mx-auto px-6">
         <div className="text-5xl mb-8 opacity-40">✦</div>
 
         <ArabicVerse

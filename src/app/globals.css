@@ -1223,7 +1223,7 @@ button:active:not(:disabled) {
   -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.6) 0%, transparent 80%);
 }
 
-.islamic-pattern-bg > * {
+.islamic-pattern-bg > *:not([style*="position: absolute"]) {
   position: relative;
   z-index: 1;
 }
