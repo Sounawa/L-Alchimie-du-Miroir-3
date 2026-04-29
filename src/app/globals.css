@@ -634,6 +634,24 @@ table tbody tr {
   to { transform: translateY(0); opacity: 1; }
 }
 
+/* Title shimmer animation for cover */
+@keyframes titleShimmer {
+  0% { background-position: 200% center; }
+  100% { background-position: -200% center; }
+}
+
+/* Skeleton loading glow */
+@keyframes skeletonGlow {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+/* Ornament slow rotation */
+@keyframes ornamentSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 /* ──────────────────────── SIDEBAR SCROLLBAR (hide-default, show-on-hover) ──────────────────────── */
 
 .sidebar-scroll {
@@ -901,6 +919,28 @@ button:active:not(:disabled) {
 .mobile-bottom-nav {
   animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  backdrop-filter: blur(20px) saturate(200%);
+  -webkit-backdrop-filter: blur(20px) saturate(200%);
+  position: relative;
+}
+
+/* Subtle top gradient glow on mobile nav */
+.mobile-bottom-nav::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(201,162,39,0.15) 30%,
+    rgba(201,162,39,0.4) 50%,
+    rgba(201,162,39,0.15) 70%,
+    transparent
+  );
+  pointer-events: none;
 }
 
 .mobile-bottom-nav-item {
@@ -909,6 +949,7 @@ button:active:not(:disabled) {
 
 .mobile-bottom-nav-item.active {
   color: var(--gold-primary);
+  text-shadow: 0 0 12px rgba(201,162,39,0.3);
 }
 
 .mobile-bottom-nav-item.active::after {
@@ -917,17 +958,518 @@ button:active:not(:disabled) {
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 24px;
+  width: 28px;
   height: 2px;
   background: var(--gold-primary);
   border-radius: 0 0 2px 2px;
-  box-shadow: 0 0 8px rgba(201,162,39,0.4);
+  box-shadow: 0 0 12px rgba(201,162,39,0.5), 0 2px 8px rgba(201,162,39,0.2);
 }
 
 /* Light theme mobile bottom nav */
 .theme-light .mobile-bottom-nav {
-  background: rgba(253,248,240,0.95) !important;
-  border-top-color: rgba(155,123,44,0.2) !important;
+  background: rgba(253,248,240,0.92) !important;
+  border-top-color: rgba(155,123,44,0.15) !important;
+}
+
+.theme-light .mobile-bottom-nav::before {
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(155,123,44,0.1) 30%,
+    rgba(155,123,44,0.3) 50%,
+    rgba(155,123,44,0.1) 70%,
+    transparent
+  );
+}
+
+/* ──────────────────────── SECTION HEADER DECORATIVE ──────────────────────── */
+
+.section-header-decorative {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.section-header-decorative::before,
+.section-header-decorative::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--border-glow) 40%, var(--gold-primary) 50%, var(--border-glow) 60%, transparent);
+  opacity: 0.5;
+}
+
+.section-header-decorative h2 {
+  margin-bottom: 0;
+  border-left: none;
+  padding-left: 0;
+}
+
+/* Diamond/star ornament between decorative header lines — use via span child */
+.section-header-decorative .header-ornament-diamond {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gold-primary);
+  font-size: 0.55rem;
+  opacity: 0.5;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ──────────────────────── ENHANCED h2 GRADIENT TEXT ──────────────────────── */
+
+.page-section h2 {
+  background: linear-gradient(
+    135deg,
+    var(--gold-light) 0%,
+    var(--gold-primary) 40%,
+    var(--gold-dark) 70%,
+    var(--gold-light) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.theme-light .page-section h2 {
+  background: linear-gradient(
+    135deg,
+    var(--gold-light) 0%,
+    var(--gold-primary) 40%,
+    var(--gold-dark) 70%,
+    var(--gold-light) 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ──────────────────────── IMPROVED h3 STYLING ──────────────────────── */
+
+.page-section h3 {
+  border-left: 3px solid var(--mystic-indigo);
+  padding-left: 0.85rem;
+  position: relative;
+}
+
+.page-section h3::before {
+  content: '';
+  position: absolute;
+  left: -3px;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--gold-primary), var(--mystic-indigo));
+  border-radius: 2px;
+  opacity: 0.5;
+}
+
+.theme-light .page-section h3 {
+  border-left-color: var(--mystic-indigo);
+}
+
+/* ──────────────────────── GLASSMORPHISM CARD EFFECTS ──────────────────────── */
+
+.phase-card {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(28, 33, 40, 0.6) !important;
+  border: 1px solid rgba(201, 162, 39, 0.12) !important;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(201, 162, 39, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.phase-card:hover {
+  border-color: rgba(201, 162, 39, 0.25) !important;
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(201, 162, 39, 0.1),
+    0 0 20px rgba(201, 162, 39, 0.05),
+    0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.callout {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow:
+    0 4px 20px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+.callout:hover {
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 12px rgba(0, 0, 0, 0.08);
+}
+
+.exercise-box {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background: rgba(28, 33, 40, 0.65) !important;
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(201, 162, 39, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    var(--shadow-gold);
+}
+
+.exercise-box:hover {
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(201, 162, 39, 0.12),
+    0 0 20px rgba(201, 162, 39, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+/* Light theme glassmorphism */
+.theme-light .phase-card {
+  background: rgba(255, 251, 245, 0.75) !important;
+  border: 1px solid rgba(155, 123, 44, 0.18) !important;
+  box-shadow:
+    0 4px 20px rgba(44, 24, 16, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.theme-light .phase-card:hover {
+  border-color: rgba(155, 123, 44, 0.3) !important;
+  box-shadow:
+    0 8px 28px rgba(44, 24, 16, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 12px rgba(155, 123, 44, 0.06);
+}
+
+.theme-light .callout {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow:
+    0 4px 16px rgba(44, 24, 16, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.theme-light .exercise-box {
+  background: rgba(255, 251, 245, 0.8) !important;
+  box-shadow:
+    0 6px 24px rgba(44, 24, 16, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    0 0 20px rgba(155, 123, 44, 0.06);
+}
+
+/* ──────────────────────── DECORATIVE ISLAMIC PATTERN BACKGROUND ──────────────────────── */
+
+.islamic-pattern-bg {
+  position: relative;
+}
+
+.islamic-pattern-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      rgba(201, 162, 39, 0.02) 39px,
+      rgba(201, 162, 39, 0.02) 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 39px,
+      rgba(201, 162, 39, 0.02) 39px,
+      rgba(201, 162, 39, 0.02) 40px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 27px,
+      rgba(77, 28, 107, 0.012) 27px,
+      rgba(77, 28, 107, 0.012) 28px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 27px,
+      rgba(77, 28, 107, 0.012) 27px,
+      rgba(77, 28, 107, 0.012) 28px
+    );
+  pointer-events: none;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.6) 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.6) 0%, transparent 80%);
+}
+
+.islamic-pattern-bg > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Light theme Islamic pattern */
+.theme-light .islamic-pattern-bg::before {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 39px,
+      rgba(155, 123, 44, 0.04) 39px,
+      rgba(155, 123, 44, 0.04) 40px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 39px,
+      rgba(155, 123, 44, 0.04) 39px,
+      rgba(155, 123, 44, 0.04) 40px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 27px,
+      rgba(91, 45, 142, 0.02) 27px,
+      rgba(91, 45, 142, 0.02) 28px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 27px,
+      rgba(91, 45, 142, 0.02) 27px,
+      rgba(91, 45, 142, 0.02) 28px
+    );
+  mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 80%);
+}
+
+/* ──────────────────────── IMPROVED TABLE STYLING ──────────────────────── */
+
+/* Table container rounded corners & subtle border glow */
+.overflow-x-auto.rounded-\[12px\] {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(201, 162, 39, 0.06);
+}
+
+/* Table header — enhanced gradient */
+table thead tr {
+  background: linear-gradient(
+    135deg,
+    rgba(77, 28, 107, 0.5) 0%,
+    rgba(77, 28, 107, 0.3) 40%,
+    rgba(201, 162, 39, 0.2) 70%,
+    rgba(201, 162, 39, 0.15) 100%
+  ) !important;
+}
+
+.theme-light table thead tr {
+  background: linear-gradient(
+    135deg,
+    rgba(91, 45, 142, 0.12) 0%,
+    rgba(91, 45, 142, 0.06) 40%,
+    rgba(155, 123, 44, 0.1) 70%,
+    rgba(155, 123, 44, 0.06) 100%
+  ) !important;
+}
+
+/* Alternating row colors */
+table tbody tr:nth-child(even) {
+  background-color: rgba(201, 162, 39, 0.015);
+}
+
+.theme-light table tbody tr:nth-child(even) {
+  background-color: rgba(155, 123, 44, 0.04);
+}
+
+/* More pronounced table row hover */
+table tbody tr:hover {
+  background-color: rgba(77, 28, 107, 0.1) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2), inset 0 0 0 1px rgba(201, 162, 39, 0.05);
+}
+
+.theme-light table tbody tr:hover {
+  background-color: rgba(91, 45, 142, 0.06) !important;
+  box-shadow: 0 2px 8px rgba(44, 24, 16, 0.08);
+}
+
+/* Improved table cell padding & alignment */
+table td {
+  padding: 0.875rem 1.25rem !important;
+  vertical-align: middle;
+}
+
+table th {
+  padding: 0.9rem 1.25rem !important;
+  vertical-align: middle;
+}
+
+/* ──────────────────────── ENHANCED SIDEBAR VISUAL ──────────────────────── */
+
+/* Subtle vertical gradient line on sidebar left edge */
+aside::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10%;
+  bottom: 10%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(201, 162, 39, 0.15) 20%,
+    rgba(201, 162, 39, 0.3) 50%,
+    rgba(201, 162, 39, 0.15) 80%,
+    transparent
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.theme-light aside::after {
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(155, 123, 44, 0.1) 20%,
+    rgba(155, 123, 44, 0.2) 50%,
+    rgba(155, 123, 44, 0.1) 80%,
+    transparent
+  );
+}
+
+/* Sidebar footer glow effect */
+aside > div:last-child {
+  position: relative;
+}
+
+aside > div:last-child::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 20%;
+  right: 20%;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(201, 162, 39, 0.2) 30%,
+    rgba(201, 162, 39, 0.35) 50%,
+    rgba(201, 162, 39, 0.2) 70%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Bookmark icon hover scale animation */
+.nav-ripple-container + div button[class*="opacity-0"] {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.nav-ripple-container + div button[class*="opacity-0"]:hover {
+  opacity: 1 !important;
+  transform: scale(1.2);
+}
+
+/* ──────────────────────── LOADING / SKELETON STATES ──────────────────────── */
+
+.skeleton-glow {
+ background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 0%,
+    rgba(201, 162, 39, 0.06) 40%,
+    rgba(201, 162, 39, 0.1) 50%,
+    rgba(201, 162, 39, 0.06) 60%,
+    var(--bg-elevated) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonGlow 2s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+.skeleton-glow-light {
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 0%,
+    rgba(201, 162, 39, 0.04) 40%,
+    rgba(201, 162, 39, 0.08) 50%,
+    rgba(201, 162, 39, 0.04) 60%,
+    var(--bg-elevated) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonGlow 2.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+.theme-light .skeleton-glow {
+  background: linear-gradient(
+    90deg,
+    var(--bg-elevated) 0%,
+    rgba(155, 123, 44, 0.06) 40%,
+    rgba(155, 123, 44, 0.1) 50%,
+    rgba(155, 123, 44, 0.06) 60%,
+    var(--bg-elevated) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* ──────────────────────── ORNAMENTAL DIVIDER VARIANTS ──────────────────────── */
+
+/* Floral ornament divider with different symbols */
+.ornament-divider-floral {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.ornament-divider-floral::before,
+.ornament-divider-floral::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  max-width: 100px;
+  background: linear-gradient(to right, transparent, var(--gold-primary), transparent);
+  opacity: 0.3;
+}
+
+/* Simple divider — thin gold line with centered dot */
+.ornament-divider-simple {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ornament-divider-simple::before {
+  content: '';
+  flex: 1;
+  height: 1px;
+  max-width: 160px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border-subtle) 20%,
+    var(--gold-primary) 50%,
+    var(--border-subtle) 80%,
+    transparent
+  );
+}
+
+.ornament-divider-simple .divider-center-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold-primary);
+  box-shadow: 0 0 8px rgba(201, 162, 39, 0.4);
+  margin: 0 1rem;
+  flex-shrink: 0;
+}
+
+.theme-light .ornament-divider-simple .divider-center-dot {
+  box-shadow: 0 0 6px rgba(155, 123, 44, 0.3);
 }
 
 /* ──────────────────────── MOBILE IMPROVEMENTS ──────────────────────── */

@@ -210,19 +210,127 @@ export function CoverPage() {
   return (
     <PageSection
       id="cover"
-      className="min-h-screen flex items-center justify-center overflow-hidden"
+      className="islamic-pattern-bg min-h-screen flex items-center justify-center overflow-hidden"
       style={{
-        background: 'radial-gradient(ellipse at 50% 20%, rgba(77,28,107,0.3) 0%, transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(201,162,39,0.08) 0%, transparent 50%), radial-gradient(ellipse at 20% 90%, rgba(0,212,255,0.05) 0%, transparent 50%)',
+        background:
+          'radial-gradient(ellipse at 50% 15%, rgba(77,28,107,0.35) 0%, transparent 55%), ' +
+          'radial-gradient(ellipse at 50% 18%, rgba(201,162,39,0.12) 0%, transparent 40%), ' +
+          'radial-gradient(ellipse at 80% 80%, rgba(201,162,39,0.06) 0%, transparent 45%), ' +
+          'radial-gradient(ellipse at 20% 85%, rgba(0,212,255,0.04) 0%, transparent 40%), ' +
+          'radial-gradient(ellipse at 50% 50%, rgba(13,17,23,0) 30%, rgba(13,17,23,0.6) 100%)',
       }}
     >
+      {/* ── SVG Islamic Geometric Ornament Frame ── */}
+      <svg
+        className="absolute inset-0 w-full h-full pointer-events-none select-none"
+        viewBox="0 0 1000 1000"
+        preserveAspectRatio="xMidYMid slice"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        {/* Outer border frame */}
+        <rect x="40" y="40" width="920" height="920" rx="12" fill="none" stroke="rgba(201,162,39,0.1)" strokeWidth="1" />
+        <rect x="50" y="50" width="900" height="900" rx="10" fill="none" stroke="rgba(201,162,39,0.06)" strokeWidth="0.5" />
+
+        {/* Top center ornament — 8-pointed star */}
+        <g transform="translate(500, 55)" opacity="0.18">
+          <polygon points="0,-18 5,-6 18,-6 8,3 12,16 0,8 -12,16 -8,3 -18,-6 -5,-6" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="0.8" />
+          <circle cx="0" cy="0" r="4" fill="none" stroke="rgba(201,162,39,0.5)" strokeWidth="0.5" />
+        </g>
+
+        {/* Bottom center ornament — 8-pointed star */}
+        <g transform="translate(500, 945)" opacity="0.18">
+          <polygon points="0,-18 5,-6 18,-6 8,3 12,16 0,8 -12,16 -8,3 -18,-6 -5,-6" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="0.8" />
+          <circle cx="0" cy="0" r="4" fill="none" stroke="rgba(201,162,39,0.5)" strokeWidth="0.5" />
+        </g>
+
+        {/* Left center ornament */}
+        <g transform="translate(55, 500)" opacity="0.15">
+          <polygon points="0,-14 4,-5 14,-5 6,2 9,12 0,6 -9,12 -6,2 -14,-5 -4,-5" fill="none" stroke="rgba(201,162,39,0.7)" strokeWidth="0.7" />
+        </g>
+
+        {/* Right center ornament */}
+        <g transform="translate(945, 500)" opacity="0.15">
+          <polygon points="0,-14 4,-5 14,-5 6,2 9,12 0,6 -9,12 -6,2 -14,-5 -4,-5" fill="none" stroke="rgba(201,162,39,0.7)" strokeWidth="0.7" />
+        </g>
+
+        {/* Corner ornaments — top-left */}
+        <g transform="translate(70, 70)" opacity="0.12">
+          <path d="M0,30 L0,0 L30,0" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="1.2" />
+          <path d="M0,20 Q10,10 20,0" fill="none" stroke="rgba(201,162,39,0.5)" strokeWidth="0.6" />
+          <circle cx="0" cy="0" r="2" fill="rgba(201,162,39,0.4)" />
+        </g>
+
+        {/* Corner ornaments — top-right */}
+        <g transform="translate(930, 70)" opacity="0.12">
+          <path d="M0,0 L0,30" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="1.2" />
+          <path d="M0,0 L-30,0" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="1.2" />
+          <path d="M0,20 Q-10,10 -20,0" fill="none" stroke="rgba(201,162,39,0.5)" strokeWidth="0.6" />
+          <circle cx="0" cy="0" r="2" fill="rgba(201,162,39,0.4)" />
+        </g>
+
+        {/* Corner ornaments — bottom-left */}
+        <g transform="translate(70, 930)" opacity="0.12">
+          <path d="M0,-30 L0,0" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="1.2" />
+          <path d="M0,0 L30,0" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="1.2" />
+          <path d="M0,-20 Q10,-10 20,0" fill="none" stroke="rgba(201,162,39,0.5)" strokeWidth="0.6" />
+          <circle cx="0" cy="0" r="2" fill="rgba(201,162,39,0.4)" />
+        </g>
+
+        {/* Corner ornaments — bottom-right */}
+        <g transform="translate(930, 930)" opacity="0.12">
+          <path d="M0,0 L0,-30" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="1.2" />
+          <path d="M0,0 L-30,0" fill="none" stroke="rgba(201,162,39,0.8)" strokeWidth="1.2" />
+          <path d="M0,-20 Q-10,-10 -20,0" fill="none" stroke="rgba(201,162,39,0.5)" strokeWidth="0.6" />
+          <circle cx="0" cy="0" r="2" fill="rgba(201,162,39,0.4)" />
+        </g>
+
+        {/* Geometric diamond chain — top edge */}
+        <g opacity="0.08">
+          {[150, 250, 350, 500, 650, 750, 850].map((x, i) => (
+            <rect key={`top-diamond-${i}`} x={x - 3} y="47" width="6" height="6" rx="1" transform={`rotate(45 ${x} 50)`} fill="rgba(201,162,39,0.6)" />
+          ))}
+        </g>
+
+        {/* Geometric diamond chain — bottom edge */}
+        <g opacity="0.08">
+          {[150, 250, 350, 500, 650, 750, 850].map((x, i) => (
+            <rect key={`bot-diamond-${i}`} x={x - 3} y="947" width="6" height="6" rx="1" transform={`rotate(45 ${x} 950)`} fill="rgba(201,162,39,0.6)" />
+          ))}
+        </g>
+      </svg>
+
       <div className="text-center max-w-2xl mx-auto">
-        {/* Moon ornament */}
-        <div className="cover-ornament text-[75px] mb-7 select-none" style={{ filter: 'drop-shadow(0 0 40px rgba(201,162,39,0.5))' }}>
-          🌙
+        {/* Radial gradient glow behind the moon */}
+        <div className="relative inline-block mb-7">
+          <div
+            className="absolute inset-0 rounded-full"
+            style={{
+              background: 'radial-gradient(circle, rgba(201,162,39,0.2) 0%, rgba(77,28,107,0.08) 40%, transparent 70%)',
+              transform: 'scale(2.5)',
+              filter: 'blur(20px)',
+              animation: 'pulse-gold 6s ease-in-out infinite',
+            }}
+          />
+          {/* Moon ornament */}
+          <div className="cover-ornament text-[75px] select-none relative z-10" style={{ filter: 'drop-shadow(0 0 40px rgba(201,162,39,0.5))' }}>
+            🌙
+          </div>
         </div>
 
-        {/* Title */}
-        <h1 className="cover-title font-[family-name:var(--font-amiri)] text-[clamp(36px,6vw,58px)] font-bold bg-gradient-to-br from-[var(--gold-light)] via-[var(--gold-primary)] to-[var(--gold-dark)] bg-clip-text text-transparent leading-tight mb-5">
+        {/* Title with animated shimmer */}
+        <h1
+          className="cover-title font-[family-name:var(--font-amiri)] text-[clamp(36px,6vw,58px)] font-bold leading-tight mb-5"
+          style={{
+            backgroundImage: 'linear-gradient(90deg, var(--gold-dark) 0%, var(--gold-light) 20%, var(--gold-primary) 35%, var(--gold-light) 50%, var(--gold-primary) 65%, var(--gold-light) 80%, var(--gold-dark) 100%)',
+            backgroundSize: '200% auto',
+            WebkitBackgroundClip: 'text',
+            backgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            animation: 'titleShimmer 8s linear infinite',
+            textShadow: 'none',
+          }}
+        >
           L&apos;Alchimie du Miroir
         </h1>
 
@@ -1351,7 +1459,7 @@ export function BackCover() {
   return (
     <PageSection
       id="quatrieme-de-couverture"
-      className="min-h-[70vh] flex items-center justify-center text-center"
+      className="islamic-pattern-bg min-h-[70vh] flex items-center justify-center text-center"
       style={{
         background: 'radial-gradient(ellipse at 50% 50%, rgba(77,28,107,0.2) 0%, transparent 60%), radial-gradient(ellipse at 30% 70%, rgba(201,162,39,0.06) 0%, transparent 50%)',
       }}

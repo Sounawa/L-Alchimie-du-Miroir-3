@@ -332,3 +332,195 @@ Stage Summary:
 - Total features: Search (Ctrl+K), Stats Dashboard, Bookmarks, Reading Progress, Dark/Light Theme, Dhikr Counter, Timer Notifications, Collapsible Sections
 - Styling: 20+ CSS animations, mobile bottom nav, Arabic verse decoration, micro-interactions, print page numbers
 - Ready for continued development cycles via cron job
+
+---
+Task ID: 9a
+Agent: frontend-styling-expert
+Task: Round 3 styling improvements — enhanced cover, glassmorphism, Islamic patterns, table/sidebar/nav polish
+
+Work Log:
+- 1. Enhanced Cover Page Visual (BookSections.tsx CoverPage):
+  - Added full SVG Islamic geometric ornament frame: double border rect, 8-pointed stars at top/bottom/left/right center, 4 corner ornaments with curved paths + dots, diamond chains along top/bottom edges
+  - Added radial gradient glow behind the moon emoji — pulsing gold circle with blur, scales 2.5x behind the moon using pulse-gold animation
+  - Enhanced cover background with 5 layered radial gradients (indigo top, gold near-top, gold bottom-right, cyan bottom-left, vignette)
+  - Applied `.islamic-pattern-bg` class to cover for subtle CSS geometric grid pattern
+  - Replaced static title gradient with animated shimmer: 200% background-size with titleShimmer keyframe (8s linear infinite), gold-dark → gold-light → gold-primary sweep
+
+- 2. Section Headers Enhancement (globals.css):
+  - New `.section-header-decorative` class: flex layout with gradient ornamental lines on both sides (gold gradient fading to transparent), h2 centered without left border
+  - `.header-ornament-diamond` child element for decorative diamond/star between lines
+  - All `.page-section h2` now have gradient text effect (135deg gold-light → gold-primary → gold-dark → gold-light) with background-clip: text
+  - Light theme variants for h2 gradient
+  - Improved `.page-section h3` with 3px solid mystic-indigo left border, 0.85rem padding-left, and a gradient overlay pseudo-element (::before) with gold-to-indigo gradient
+
+- 3. Glassmorphism Card Effects (globals.css):
+  - `.phase-card`: backdrop-filter blur(8px), semi-transparent bg rgba(28,33,40,0.6), subtle inset gold highlight, multi-layer box-shadow
+  - `.phase-card:hover`: enhanced border glow, deeper shadow, outer gold glow
+  - `.callout`: backdrop-filter blur(6px), inner highlight, layered shadows
+  - `.exercise-box`: backdrop-filter blur(8px), enhanced background with shadow-gold
+  - Light theme variants: cream-tinted glassmorphism with white inset highlights
+
+- 4. Mobile Bottom Nav Enhancement (globals.css):
+  - Enhanced frosted glass: backdrop-filter blur(20px) saturate(200%)
+  - New `::before` pseudo-element: subtle gold gradient glow line at top of nav bar
+  - Active item: text-shadow glow, wider indicator bar (28px), enhanced box-shadow with double glow
+  - Light theme: adjusted opacity and border colors
+
+- 5. Decorative Islamic Pattern Background (globals.css):
+  - New `.islamic-pattern-bg` class with `::before` pseudo-element
+  - CSS-based geometric repeating pattern: 4 layers of repeating-linear-gradient (0°, 90°, 45°, -45°) creating a subtle grid/diamond pattern
+  - Very low opacity (0.02 gold lines, 0.012 indigo lines) — subtle and unobtrusive
+  - Masked with radial-gradient to fade pattern at edges
+  - Light theme variants with slightly stronger opacity for visibility
+  - Applied to CoverPage and BackCover in BookSections.tsx
+
+- 6. Improved Table Styling (globals.css):
+  - Enhanced table thead gradient: 135deg from deep indigo to gold (4-stop gradient)
+  - Alternating row colors: nth-child(even) with very subtle gold tint
+  - More pronounced row hover: stronger indigo background + box-shadow with inset gold line
+  - Improved cell padding: td 0.875rem × 1.25rem, th 0.9rem × 1.25rem, vertical-align: middle
+  - Table container box-shadow for subtle depth
+  - Full light theme variants
+
+- 7. Enhanced Sidebar Visual (globals.css):
+  - New `aside::after`: vertical gradient gold line on sidebar left edge, fades to transparent at 10%/90% height
+  - Sidebar footer glow: `aside > div:last-child::before` gradient line above footer
+  - Bookmark hover scale: opacity-0 buttons scale to 1.2 on hover with cubic-bezier easing
+  - Light theme variants for all sidebar enhancements
+
+- 8. Loading / Skeleton States (globals.css):
+  - New `@keyframes skeletonGlow`: subtle opacity pulse between 0.4 and 0.8
+  - `.skeleton-glow`: gradient shimmer sweep animation (2s ease-in-out infinite) with gold tint on elevated bg
+  - `.skeleton-glow-light`: lighter variant (2.5s cycle, lower opacity)
+  - Light theme variant for skeleton-glow
+
+- 9. Ornamental Dividers (globals.css):
+  - New `.ornament-divider-floral`: flex layout with shorter gradient lines (100px max-width), lower opacity
+  - New `.ornament-divider-simple`: thin gold gradient line with centered `.divider-center-dot` (5px gold circle with glow shadow)
+  - Light theme variants for divider dots
+
+- 3 new CSS keyframe animations added: titleShimmer, skeletonGlow, ornamentSpin
+- Files modified: globals.css (~480 lines added), BookSections.tsx (CoverPage ~80 lines rewritten, BackCover 1 class added)
+- Lint passes clean: 0 errors / 0 warnings (pre-existing DailyInspiration.tsx parsing error excluded)
+
+Stage Summary:
+- All 9 improvement areas implemented across 2 files
+- No new lint errors introduced
+- Cover page now features dramatic layered visuals with SVG Islamic ornament frame, radial glow, animated title shimmer
+- Glassmorphism effects on all major card types with light theme support
+- Islamic geometric CSS pattern applied to cover and back cover
+- Mobile nav enhanced with frosted glass and top glow line
+- Table styling significantly improved with gradient headers, alternating rows, better hover
+- Sidebar enhanced with vertical gradient line, footer glow, bookmark scale animation
+
+---
+Task ID: 9b
+Agent: fullstack-developer
+Task: Round 3 new features — font size controls, section notes, daily inspiration, journal export, keyboard navigation
+
+Work Log:
+- Feature 1: Font Size Controls (Accessibility)
+  - Created src/hooks/useFontSize.ts — localStorage-backed font size with 5 options
+  - FontSizeOption interface with id, label, size fields
+  - Options: petit (14px), normal (17px, default), grand (20px), très grand (23px), immense (26px)
+  - Exports: fontSize, increaseFontSize, decreaseFontSize, setFontSize
+  - Applied fontSize to book container via inline style in page.tsx
+  - Added Minus/ALargeSmall buttons + current label display in sidebar footer
+  - Font size label shown in uppercase (e.g., "Normal", "Grand")
+
+- Feature 2: Section Notes/Annotations
+  - Created src/hooks/useNotes.ts — localStorage-backed per-section notes
+  - Record<string, string> where key is section ID, value is note text
+  - Exports: notes, setNote, getNote, hasNote, clearAllNotes
+  - Created SectionNoteButton component in page.tsx — floating pencil icon in section top-right
+  - Appears on hover (desktop) via group/note CSS class with opacity transition
+  - Cyan indicator dot when section has a note
+  - Created NoteEditDialog component — shadcn/ui Dialog with textarea, character count, save/clear buttons
+  - Note indicator dots (cyan) shown in sidebar nav for sections with notes (via hasNote prop on NavLinks)
+  - Notes persist across sessions via localStorage
+
+- Feature 3: Daily Verse/Inspiration Widget
+  - Created src/components/book/DailyInspiration.tsx — card with daily spiritual quote
+  - 18 French spiritual quotes/verses: 14 with Arabic text (RTL), 4 wisdom sayings
+  - Arabic sources: Coran 13:28, 94:6, 65:2-3, 2:152, 93:5, 39:53, 50:16, 65:3, 7:180, 55:26-27, 4:103, 20:25-26
+  - Hadith sources: Sahih Muslim, Sahih al-Bukhari
+  - Wisdom sources: Sagesse soufie, Ibn Ata'llah, Sagesse spirituelle
+  - Quote changes daily based on day-of-year as index
+  - Refresh button (RefreshCw icon) shows random different quote with fade-in/out animation
+  - Beautiful card design: gradient background, gold accent line, BookOpen icon header
+  - Placed above book container, below mobile header
+  - All text in French, Arabic text rendered RTL with Noto Naskh font
+
+- Feature 4: Journal Export
+  - Created src/components/book/JournalExport.tsx — export dialog with download button
+  - Collects textarea content from DOM by section ID
+  - Includes section notes from useNotes hook
+  - Organized output: date header, sections by title, labeled textarea content, notes per section
+  - Exports as formatted .txt file with UTF-8 encoding
+  - Filename: journal-alchimie-YYYY-MM-DD.txt
+  - Uses Blob + URL.createObjectURL + click pattern for download
+  - Info items: text file format, sections organized, notes included (CheckCircle icons)
+  - Download button with gold gradient styling
+  - Export button (Download icon) added to sidebar footer
+
+- Feature 5: Keyboard Navigation Enhancement
+  - Created src/components/book/KeyboardShortcutsDialog.tsx — dialog with 6 shortcuts
+  - Arrow Up/Down or Left/Right: navigate between sections (prev/next)
+  - Number keys 1-9: jump directly to sections 1-9
+  - ? key: open keyboard shortcuts dialog
+  - Escape: close any open dialog (search, stats, export, shortcuts, notes)
+  - Ctrl+K/Cmd+K: open search (existing, preserved)
+  - Shortcuts disabled when typing in textareas/inputs
+  - HelpCircle (?) button added to sidebar header (visible when sidebar expanded)
+  - Styled kbd elements for each key combination
+
+- Integration into page.tsx:
+  - Added imports for all new hooks, components, and Dialog from shadcn/ui
+  - Added state variables: exportOpen, shortcutsOpen, noteDialogOpen, noteSectionId, noteText
+  - Wired useFontSize and useNotes hooks
+  - Updated NavLinks component with hasNote prop for cyan indicator dots
+  - Sidebar footer expanded with export button + font size controls row
+  - Sidebar header expanded with ? keyboard shortcuts button
+  - DailyInspiration widget placed above book container
+  - Book container receives fontSize inline style
+  - SectionNoteButton overlay rendered for all non-cover/non-end sections
+  - NoteEditDialog, JournalExport, KeyboardShortcutsDialog dialogs added
+  - Keyboard handler rewritten to handle all shortcuts with dialog-aware guards
+
+- Bug fixes:
+  - Fixed unescaped apostrophe in DailyInspiration.tsx (t'accordera → t\'accordera)
+  - Fixed Ibn Ata'llah source string (escaped with double quotes)
+  - Replaced non-existent lucide-react icons: Escape → Ban, A → ALargeSmall
+  - All lint checks pass: 0 errors / 0 warnings
+  - Production build succeeds
+
+Stage Summary:
+- 2 new hooks created: useFontSize.ts, useNotes.ts
+- 3 new components created: DailyInspiration.tsx, JournalExport.tsx, KeyboardShortcutsDialog.tsx
+- 2 inline components added to page.tsx: SectionNoteButton, NoteEditDialog
+- 1 file heavily modified: page.tsx (all 5 features integrated)
+- All text in French, all colors via CSS variables, all icons from lucide-react
+- `bun run lint` passes with 0 errors / 0 warnings
+- `bun run build` compiles successfully with static prerendering
+
+---
+Task ID: 9
+Agent: Main (coordinator)
+Task: Round 3 — QA, styling improvements, and new features
+
+Work Log:
+- QA: Verified lint passes clean (0 errors, 0 warnings)
+- QA: agent-browser verified — no runtime errors, console clean on desktop and mobile
+- QA: Screenshot evidence captured for desktop and mobile views
+- QA: All interactive elements confirmed working via snapshot (search, stats, export, shortcuts, font size, notes, timers, dhikr, bookmarks, theme toggle)
+- Coordinated 2 parallel subagents for styling + features:
+  - frontend-styling-expert (Task 9a): 9 styling improvement areas across globals.css + BookSections.tsx
+  - fullstack-developer (Task 9b): 5 new features with 2 new hooks and 3 new components
+
+Stage Summary:
+- Application fully stable — 0 runtime errors, 0 lint errors
+- Total components: 25+ (13 content sections, 11 feature/utility components)
+- Total hooks: 7 (useTimer, useReadingProgress, useBookmarks, useTheme, usePracticeStats, useFontSize, useNotes)
+- Total features: Search (Ctrl+K), Stats Dashboard, Bookmarks, Reading Progress, Dark/Light Theme, Dhikr Counter, Timer Notifications, Collapsible Sections, Font Size Controls, Section Notes, Daily Inspiration, Journal Export, Keyboard Navigation (arrows, numbers, ?/Esc)
+- Styling: 25+ CSS animations, SVG Islamic geometric ornament, glassmorphism cards, Islamic pattern backgrounds, gradient table headers, enhanced mobile frosted glass nav, decorative section headers, skeleton states, 3 divider variants
+- Ready for continued development cycles via cron job

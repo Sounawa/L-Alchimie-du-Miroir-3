@@ -4,11 +4,18 @@ import { useState, useEffect, useCallback, useSyncExternalStore, useRef } from '
 import {
   BookOpen, Moon, AlertTriangle, List, Home as HomeIcon, ChevronLeft, ChevronRight,
   Sparkles, Heart, Waves, Star, Clock, Sun, Bookmark, BookmarkCheck, Timer, Hash,
-  Search, BarChart3,
+  Search, BarChart3, Minus, ALargeSmall, Download, StickyNote, HelpCircle, Pencil,
 } from 'lucide-react';
 import {
   Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
 import {
   CoverPage, WarningPage, TableOfContents, Introduction,
   PartEA_PointNoir, PartEB_NomsDivins, PartEC_DhikrCoeur,
@@ -19,8 +26,13 @@ import { useReadingProgress } from '@/hooks/useReadingProgress';
 import { useBookmarks } from '@/hooks/useBookmarks';
 import { useTheme } from '@/hooks/useTheme';
 import { usePracticeStats } from '@/hooks/usePracticeStats';
+import { useFontSize } from '@/hooks/useFontSize';
+import { useNotes } from '@/hooks/useNotes';
 import SearchDialog from '@/components/book/SearchDialog';
 import StatsDashboard from '@/components/book/StatsDashboard';
+import DailyInspiration from '@/components/book/DailyInspiration';
+import JournalExport from '@/components/book/JournalExport';
+import KeyboardShortcutsDialog from '@/components/book/KeyboardShortcutsDialog';
 
 /* ─── Navigation sections config ─── */
 const navSections = [
@@ -134,6 +146,7 @@ function NavLinks({
   isBookmarked,
   onToggleBookmark,
   sidebarOpen,
+  hasNote,
 }: {
   activeSection: string;
   onNavigate: (id: string) => void;
@@ -143,6 +156,7 @@ function NavLinks({
   isBookmarked: (id: string) => boolean;
   onToggleBookmark: (id: string) => void;
   sidebarOpen: boolean;
+  hasNote: (id: string) => boolean;
 }) {
   const bookmarkedSections = navSections.filter(s => bookmarks.includes(s.id));
   const nonBookmarkedSections = navSections.filter(s => !bookmarks.includes(s.id));
@@ -185,6 +199,9 @@ function NavLinks({
                   <div className="flex items-center gap-1 pr-2">
                     {visited && !isBookmarked(section.id) && (
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" title="Visité" />
+                    )}
+                    {hasNote(section.id) && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--divine-cyan)] flex-shrink-0" title="Note" />
                     )}
                     <button
                       onClick={(e) => {
@@ -241,6 +258,9 @@ function NavLinks({
               <div className="flex items-center gap-1 pr-2">
                 {visited && (
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" title="Visité" />
+                )}
+                {hasNote(section.id) && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--divine-cyan)] flex-shrink-0" title="Note" />
                 )}
                 <button
                   onClick={(e) => {
@@ -312,6 +332,11 @@ export default function Home() {
   const [activeSection, setActiveSection] = useState('cover');
   const [searchOpen, setSearchOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [noteDialogOpen, setNoteDialogOpen] = useState(false);
+  const [noteSectionId, setNoteSectionId] = useState('');
+  const [noteText, setNoteText] = useState('');
   const isDesktop = useSyncExternalStore(
     (cb) => { window.addEventListener('resize', cb); return () => window.removeEventListener('resize', cb); },
     () => window.innerWidth >= 1024,
@@ -331,6 +356,8 @@ export default function Home() {
     addMeditationMinutes, addDhikrCount, resetStats,
     stats: practiceStatsData,
   } = usePracticeStats();
+  const { fontSize, increaseFontSize, decreaseFontSize } = useFontSize();
+  const { notes, setNote, getNote, hasNote } = useNotes();
 
   // Defensive: ensure arrays are never undefined during SSR/prerender
   const visitedSections = progress?.visitedSections ?? [];
@@ -376,17 +403,86 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  /* ─── Keyboard shortcut: Ctrl+K / Cmd+K for search ─── */
+  /* ─── Note dialog helpers ─── */
+  const openNoteDialog = useCallback((sectionId: string) => {
+    setNoteSectionId(sectionId);
+    setNoteText(getNote(sectionId));
+    setNoteDialogOpen(true);
+  }, [getNote]);
+
+  const saveNote = useCallback(() => {
+    setNote(noteSectionId, noteText);
+    setNoteDialogOpen(false);
+  }, [noteSectionId, noteText, setNote]);
+
+  /* ─── Keyboard shortcuts ─── */
+  const closeAllDialogs = useCallback(() => {
+    setSearchOpen(false);
+    setStatsOpen(false);
+    setExportOpen(false);
+    setShortcutsOpen(false);
+    setNoteDialogOpen(false);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't handle shortcuts when typing in textareas/inputs
+      const tag = (e.target as HTMLElement).tagName;
+      const isTyping = tag === 'TEXTAREA' || tag === 'INPUT' || tag === 'SELECT';
+
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setSearchOpen(true);
+        return;
+      }
+
+      // Escape closes any open dialog
+      if (e.key === 'Escape') {
+        if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen) {
+          closeAllDialogs();
+          e.preventDefault();
+          return;
+        }
+      }
+
+      // Don't process other shortcuts when typing or in a dialog
+      if (isTyping) return;
+      if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen) return;
+
+      // ? key opens shortcuts dialog
+      if (e.key === '?') {
+        e.preventDefault();
+        setShortcutsOpen(true);
+        return;
+      }
+
+      // Arrow navigation between sections
+      const currentIdx = navSections.findIndex(s => s.id === activeSection);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        if (currentIdx < navSections.length - 1) {
+          scrollToSection(navSections[currentIdx + 1].id);
+        }
+        return;
+      }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        if (currentIdx > 0) {
+          scrollToSection(navSections[currentIdx - 1].id);
+        }
+        return;
+      }
+
+      // Number keys 1-9 jump to sections
+      const num = parseInt(e.key, 10);
+      if (num >= 1 && num <= 9 && num <= navSections.length) {
+        e.preventDefault();
+        scrollToSection(navSections[num - 1].id);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [searchOpen, statsOpen, exportOpen, shortcutsOpen, noteDialogOpen, activeSection, scrollToSection, closeAllDialogs]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -440,6 +536,16 @@ export default function Home() {
               </button>
             )}
             <ThemeToggle isDark={isDark} toggle={toggleTheme} />
+            {sidebarOpen && (
+              <button
+                onClick={() => setShortcutsOpen(true)}
+                className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                aria-label="Raccourcis clavier"
+                title="Raccourcis clavier (?)"
+              >
+                <HelpCircle className="size-4" />
+              </button>
+            )}
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
@@ -460,26 +566,59 @@ export default function Home() {
             isBookmarked={isBookmarked}
             onToggleBookmark={toggleBookmark}
             sidebarOpen={sidebarOpen}
+            hasNote={hasNote}
           />
         </div>
 
         {/* Sidebar Footer */}
         {sidebarOpen && (
-          <div className="px-4 py-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setStatsOpen(true)}
-                className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
-                aria-label="Statistiques de pratique"
-                title="Statistiques"
-              >
-                <BarChart3 className="size-3.5" />
-              </button>
-              <p className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-widest uppercase">
-                Guide Interactif
-              </p>
+          <div className="px-4 py-3 border-t border-[var(--border-subtle)]">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  onClick={() => setStatsOpen(true)}
+                  className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                  aria-label="Statistiques de pratique"
+                  title="Statistiques"
+                >
+                  <BarChart3 className="size-3.5" />
+                </button>
+                <button
+                  onClick={() => setExportOpen(true)}
+                  className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                  aria-label="Exporter le journal"
+                  title="Exporter le journal"
+                >
+                  <Download className="size-3.5" />
+                </button>
+                <p className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-widest uppercase">
+                  Guide Interactif
+                </p>
+              </div>
+              <ProgressRing percentage={sectionProgress} size={32} />
             </div>
-            <ProgressRing percentage={sectionProgress} size={32} />
+            {/* Font size controls */}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1">
+                <button
+                  onClick={decreaseFontSize}
+                  className="p-1 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                  aria-label="Réduire la taille du texte"
+                >
+                  <Minus className="size-3" />
+                </button>
+                <span className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] min-w-[60px] text-center uppercase tracking-wider">
+                  {fontSize.label}
+                </span>
+                <button
+                  onClick={increaseFontSize}
+                  className="p-1 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                  aria-label="Augmenter la taille du texte"
+                >
+                  <ALargeSmall className="size-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
         )}
         {!sidebarOpen && (
@@ -561,6 +700,7 @@ export default function Home() {
                     isBookmarked={isBookmarked}
                     onToggleBookmark={toggleBookmark}
                     sidebarOpen={true}
+                    hasNote={hasNote}
                   />
                 </div>
                 {/* Mobile footer progress */}
@@ -577,8 +717,14 @@ export default function Home() {
           </div>
         </header>
 
+        {/* ─── Daily Inspiration Widget ─── */}
+        <DailyInspiration />
+
         {/* ─── Book Container ─── */}
-        <div className="max-w-[960px] mx-auto bg-gradient-to-b from-[var(--bg-secondary)] to-[var(--bg-primary)] rounded-md overflow-hidden relative z-10 shadow-[var(--shadow-deep)]">
+        <div
+          className="max-w-[960px] mx-auto bg-gradient-to-b from-[var(--bg-secondary)] to-[var(--bg-primary)] rounded-md overflow-hidden relative z-10 shadow-[var(--shadow-deep)]"
+          style={{ fontSize: `${fontSize.size}px` }}
+        >
           <CoverPage />
           <WarningPage />
           <TableOfContents />
@@ -592,6 +738,22 @@ export default function Home() {
           <PartCC_Programme40Jours />
           <Annexes />
           <BackCover />
+        </div>
+
+        {/* ─── Section Note Buttons Overlay ─── */}
+        <div className="max-w-[960px] mx-auto no-print">
+          {navSections.filter(s => s.id !== 'cover' && s.id !== 'quatrieme-de-couverture').map((section) => {
+            const sectionLabel = navSections.find(s => s.id === section.id)?.label ?? section.id;
+            return (
+              <SectionNoteButton
+                key={section.id}
+                sectionId={section.id}
+                sectionLabel={sectionLabel}
+                hasNote={hasNote(section.id)}
+                onClick={() => openNoteDialog(section.id)}
+              />
+            );
+          })}
         </div>
 
         {/* ─── Footer ─── */}
@@ -687,7 +849,135 @@ export default function Home() {
           setStatsOpen(false);
         }}
       />
+
+      {/* ─── Journal Export Dialog ─── */}
+      <JournalExport
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        notes={notes}
+      />
+
+      {/* ─── Keyboard Shortcuts Dialog ─── */}
+      <KeyboardShortcutsDialog
+        open={shortcutsOpen}
+        onOpenChange={setShortcutsOpen}
+      />
+
+      {/* ─── Note Edit Dialog ─── */}
+      <NoteEditDialog
+        open={noteDialogOpen}
+        onOpenChange={setNoteDialogOpen}
+        sectionId={noteSectionId}
+        sectionLabel={navSections.find(s => s.id === noteSectionId)?.label ?? ''}
+        noteText={noteText}
+        onNoteTextChange={setNoteText}
+        onSave={saveNote}
+      />
     </div>
+  );
+}
+
+/* ─── Section Note Button (floating on each section) ─── */
+function SectionNoteButton({ sectionId, sectionLabel, hasNote, onClick }: {
+  sectionId: string;
+  sectionLabel: string;
+  hasNote: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <div
+      className="group/note absolute top-3 right-3 z-20"
+      style={{ position: 'absolute' }}
+      data-section-note={sectionId}
+    >
+      <button
+        onClick={onClick}
+        className="p-2 rounded-lg transition-all duration-200 shadow-md opacity-0 group-hover/note:opacity-100 hover:scale-110 active:scale-95 focus:opacity-100"
+        style={{
+          background: hasNote
+            ? 'rgba(0,212,255,0.15)'
+            : 'rgba(28,33,40,0.85)',
+          border: hasNote
+            ? '1px solid var(--divine-cyan)'
+            : '1px solid var(--border-subtle)',
+          backdropFilter: 'blur(8px)',
+          color: hasNote ? 'var(--divine-cyan)' : 'var(--text-muted)',
+        }}
+        aria-label={`Note pour ${sectionLabel}`}
+        title={hasNote ? `Modifier la note — ${sectionLabel}` : `Ajouter une note — ${sectionLabel}`}
+      >
+        <Pencil className="size-3.5" />
+        {hasNote && (
+          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[var(--divine-cyan)]" />
+        )}
+      </button>
+    </div>
+  );
+}
+
+/* ─── Note Edit Dialog ─── */
+function NoteEditDialog({ open, onOpenChange, sectionId, sectionLabel, noteText, onNoteTextChange, onSave }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  sectionId: string;
+  sectionLabel: string;
+  noteText: string;
+  onNoteTextChange: (text: string) => void;
+  onSave: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="sm:max-w-[480px] p-0"
+        style={{
+          background: 'linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: '16px',
+        }}
+      >
+        <DialogHeader className="px-6 pt-6 pb-2">
+          <DialogTitle className="font-[family-name:var(--font-amiri)] text-lg text-[var(--gold-primary)] flex items-center gap-2">
+            <StickyNote className="size-5" />
+            Note — {sectionLabel}
+          </DialogTitle>
+          <DialogDescription className="font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)]">
+            Écrivez vos réflexions personnelles pour cette section
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="px-6 pb-6 space-y-4">
+          <textarea
+            value={noteText}
+            onChange={(e) => onNoteTextChange(e.target.value)}
+            className="w-full min-h-[160px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[10px] p-4 text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-[15px] resize-y outline-none transition-all focus:border-solid focus:shadow-[0_0_0_3px_rgba(201,162,39,0.15)]"
+            placeholder="Écrivez votre note ici..."
+            autoFocus
+          />
+
+          <div className="flex items-center justify-between">
+            <p className="font-[family-name:var(--font-inter)] text-[10px] text-[var(--text-muted)]">
+              {noteText.length > 0 ? `${noteText.length} caractère${noteText.length > 1 ? 's' : ''}` : 'Aucune note'}
+            </p>
+            <div className="flex items-center gap-2">
+              {noteText.length > 0 && (
+                <button
+                  onClick={() => onNoteTextChange('')}
+                  className="px-3 py-1.5 text-xs font-[family-name:var(--font-inter)] text-[var(--text-muted)] hover:text-[var(--danger-rose)] transition-colors rounded-lg hover:bg-[rgba(181,131,141,0.06)]"
+                >
+                  Effacer
+                </button>
+              )}
+              <button
+                onClick={onSave}
+                className="px-5 py-1.5 rounded-full bg-gradient-to-r from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] font-[family-name:var(--font-inter)] text-[12px] font-semibold tracking-wider uppercase transition-all hover:shadow-[0_0_20px_rgba(201,162,39,0.3)] hover:scale-[1.02] active:scale-95"
+              >
+                Enregistrer
+              </button>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
