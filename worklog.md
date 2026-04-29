@@ -81,3 +81,21 @@ Work Log:
 Stage Summary:
 - Application is fully functional with all 13 sections, 4 timers, and interactive elements
 - Cron job will handle ongoing QA and improvement cycles
+
+---
+Task ID: 6
+Agent: Main
+Task: Fix build error — `Home` defined multiple times + lint errors
+
+Work Log:
+- Identified root cause: `Home` icon imported from lucide-react conflicted with `export default function Home()` component name
+- Renamed lucide import: `Home as HomeIcon` to avoid collision
+- Extracted `NavLinks` component from inside the `Home` render function to module scope (react-hooks/static-components rule)
+- Passed `activeSection`, `onNavigate`, and `onNav` as props to the extracted component
+- Removed unused imports: `X`, `SheetClose`, `NavSection` type
+- Verified: `bun run lint` passes clean, dev server compiles with 0 errors
+
+Stage Summary:
+- Build error fully resolved — application compiles and runs correctly
+- Lint passes with 0 errors / 0 warnings
+- Current project status: stable, all 13 sections functional with 4 interactive timers

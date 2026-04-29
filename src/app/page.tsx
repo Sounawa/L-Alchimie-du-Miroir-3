@@ -2,11 +2,11 @@
 
 import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import {
-  BookOpen, Moon, AlertTriangle, List, Home, ChevronLeft, ChevronRight,
-  Sparkles, Heart, Waves, Star, Clock, X,
+  BookOpen, Moon, AlertTriangle, List, Home as HomeIcon, ChevronLeft, ChevronRight,
+  Sparkles, Heart, Waves, Star, Clock,
 } from 'lucide-react';
 import {
-  Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetClose,
+  Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
 import {
   CoverPage, WarningPage, TableOfContents, Introduction,
@@ -20,7 +20,7 @@ const navSections = [
   { id: 'cover', label: 'Couverture', icon: BookOpen },
   { id: 'avertissement', label: 'Avertissement', icon: AlertTriangle },
   { id: 'sommaire', label: 'Sommaire', icon: List },
-  { id: 'introduction', label: 'Introduction', icon: Home },
+  { id: 'introduction', label: 'Introduction', icon: HomeIcon },
   { id: 'point-noir', label: 'A.1 Point Noir', icon: Moon },
   { id: 'noms-divins', label: 'A.2 Noms Divins', icon: Sparkles },
   { id: 'dhikr-coeur', label: 'A.3 Dhikr Cœur', icon: Heart },
@@ -30,7 +30,46 @@ const navSections = [
   { id: 'programme-40-jours', label: 'B.3 Programme 40 Jours', icon: Star },
   { id: 'annexes', label: 'Annexes', icon: BookOpen },
   { id: 'quatrieme-de-couverture', label: 'Fin', icon: Star },
-];
+] as const;
+
+/* ─── NavLinks component (extracted to satisfy react-hooks/static-components) ─── */
+function NavLinks({
+  activeSection,
+  onNavigate,
+  onNav,
+}: {
+  activeSection: string;
+  onNavigate: (id: string) => void;
+  onNav?: () => void;
+}) {
+  return (
+    <nav className="flex flex-col gap-1" aria-label="Navigation du livre">
+      {navSections.map((section) => {
+        const Icon = section.icon;
+        const isActive = activeSection === section.id;
+        return (
+          <button
+            key={section.id}
+            onClick={() => {
+              onNavigate(section.id);
+              onNav?.();
+            }}
+            className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 group w-full ${
+              isActive
+                ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
+            }`}
+          >
+            <Icon className={`size-4 flex-shrink-0 transition-colors ${isActive ? 'text-[var(--gold-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--gold-dark)]'}`} />
+            <span className="font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-wide truncate">
+              {section.label}
+            </span>
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
 
 export default function Home() {
   const [activeSection, setActiveSection] = useState('cover');
@@ -82,36 +121,7 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  /* ─── Sidebar nav links ─── */
-  function NavLinks({ onNav }: { onNav?: () => void }) {
-    return (
-      <nav className="flex flex-col gap-1" aria-label="Navigation du livre">
-        {navSections.map((section) => {
-          const Icon = section.icon;
-          const isActive = activeSection === section.id;
-          return (
-            <button
-              key={section.id}
-              onClick={() => {
-                scrollToSection(section.id);
-                onNav?.();
-              }}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 group w-full ${
-                isActive
-                  ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
-              }`}
-            >
-              <Icon className={`size-4 flex-shrink-0 transition-colors ${isActive ? 'text-[var(--gold-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--gold-dark)]'}`} />
-              <span className="font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-wide truncate">
-                {section.label}
-              </span>
-            </button>
-          );
-        })}
-      </nav>
-    );
-  }
+
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -150,7 +160,7 @@ export default function Home() {
 
         {/* Nav Links */}
         <div className="flex-1 overflow-y-auto py-3 px-2 scrollbar-thin" style={{ scrollbarWidth: 'thin' }}>
-          <NavLinks />
+          <NavLinks activeSection={activeSection} onNavigate={scrollToSection} />
         </div>
 
         {/* Sidebar Footer */}
@@ -216,7 +226,7 @@ export default function Home() {
                 </p>
               </SheetHeader>
               <div className="py-3 px-3 overflow-y-auto max-h-[calc(100vh-120px)]">
-                <NavLinks onNav={() => setMobileNavOpen(false)} />
+                <NavLinks activeSection={activeSection} onNavigate={scrollToSection} onNav={() => setMobileNavOpen(false)} />
               </div>
             </SheetContent>
           </Sheet>
