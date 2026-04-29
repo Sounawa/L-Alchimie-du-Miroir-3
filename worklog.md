@@ -524,3 +524,82 @@ Stage Summary:
 - Total features: Search (Ctrl+K), Stats Dashboard, Bookmarks, Reading Progress, Dark/Light Theme, Dhikr Counter, Timer Notifications, Collapsible Sections, Font Size Controls, Section Notes, Daily Inspiration, Journal Export, Keyboard Navigation (arrows, numbers, ?/Esc)
 - Styling: 25+ CSS animations, SVG Islamic geometric ornament, glassmorphism cards, Islamic pattern backgrounds, gradient table headers, enhanced mobile frosted glass nav, decorative section headers, skeleton states, 3 divider variants
 - Ready for continued development cycles via cron job
+
+---
+Task ID: 10b
+Agent: fullstack-developer
+Task: Round 4 — Section Completion Tracker, Session Timer, Data Backup & Restore, Motivational Progress Messages
+
+Work Log:
+- Feature 1: Section Completion Tracker
+  - Created src/hooks/useSectionCompletion.ts — localStorage-backed completion state (alchimie-completed-sections)
+  - Uses useState lazy initializer pattern (consistent with existing hooks)
+  - Tracks which sections the user has scrolled past (bottom boundary detection)
+  - Exports: completedSections, completionCount, markSectionCompleted, isSectionCompleted
+  - Updated scroll handler in page.tsx: detects when section bottom is above viewport midpoint
+  - Green Check icon (lucide-react) overlay on completed sections in sidebar (both bookmarked and regular groups)
+  - Completion count "X/13 complétés" text below ProgressRing in desktop sidebar footer
+  - Combined progress metric: average of visited and completion percentages feeds the ProgressRing
+  - All 3 NavLinks instances (desktop, mobile Sheet) updated with isSectionCompleted prop
+
+- Feature 2: Practice Session Timer
+  - Created src/components/book/SessionTimer.tsx — floating widget tracking total practice time
+  - Displays elapsed time in HH:MM:SS format (MM:SS when under 1 hour)
+  - Exports both component (SessionTimer) and hook (useSessionTimer) for flexibility
+  - Auto-starts on first user interaction with timer, dhikr counter, or textarea (via startOnInteraction)
+  - Pill/badge in bottom-right corner with gold Clock icon, Pause/Play toggle, Stop button
+  - Saves session duration to usePracticeStats.addMeditationMinutes on page close (beforeunload) and visibility change
+  - Gold-themed styling consistent with app design (backdrop blur, border-subtle, gold-light text)
+  - SessionTimer component wired into page.tsx with handleSessionEnd callback
+
+- Feature 3: Data Backup & Restore
+  - Created src/components/book/DataBackup.tsx — Dialog for exporting/importing all app data
+  - Export: Collects all localStorage keys prefixed with "alchimie-" into structured JSON
+  - Export filename: alchimie-backup-YYYY-MM-DD.json (format: { exportDate, version, data: Record<string, string> })
+  - Import: Accepts .json file, validates structure (checks alchimie- prefix, string values, exportDate)
+  - Shows 7 data types that will be backed up: Favoris, Progression de lecture, Notes, Taille de police, Thème, Statistiques de pratique, Sections complétées
+  - Green CheckCircle indicators for present data types
+  - Confirmation dialog before restore with AlertTriangle warning about data overwrite
+  - Success/error toast notifications via useToast hook (imported from @/hooks/use-toast)
+  - Database icon button (lucide-react) added to sidebar footer alongside Stats and Export buttons
+  - backupOpen state, closeAllDialogs updated, keyboard shortcuts (Escape) extended for backup dialog
+
+- Feature 4: Motivational Progress Messages
+  - Created src/components/book/ProgressMessage.tsx — contextual motivational messages card
+  - Uses useMemo for message computation (no setState in render/effect)
+  - Progress milestones: 0% → "Commencez votre voyage spirituel...", 25% → "Vous progressez bien — continuez avec sincérité", 50% → "La moitié du chemin — la lumière se fait plus claire", 75% → "Presque au bout — persévérez", 100% → "Félicitations — vous avez parcouru tout le guide"
+  - Streak messages (take priority): 3+ days → "💪 3 jours consécutifs — Alhamdulillah", 7+ → "🌟 Une semaine de pratique — barakAllahu fik", 30+ → "✨ Un mois de dévotion — qu'Allah vous récompense"
+  - All-sections-completed message: "📖 Toutes les sections complétées — que Dieu bénisse votre assiduité"
+  - Subtle card below DailyInspiration with fade animation on message change (via useEffect + DOM opacity manipulation)
+  - Sparkles icon header, Cormorant italic font, gold/mystic gradient background
+  - French text throughout, Islamic spiritual tone
+
+- Integration changes to page.tsx:
+  - New imports: useSectionCompletion, SessionTimer/useSessionTimer, DataBackup, ProgressMessage, Database, Check
+  - New state: backupOpen
+  - New hooks: useSectionCompletion (completedSections, completionCount, markSectionCompleted, isSectionCompleted), useSessionTimer
+  - Combined progress calculation: (sectionProgress + completionPct) / 2
+  - Session end handler: converts elapsed seconds to minutes and calls addMeditationMinutes
+  - Scroll handler extended: section completion detection loop
+  - NavLinks component: added isSectionCompleted prop (both bookmarked and regular section groups)
+  - Sidebar footer: Database backup button added, completion count shown, ProgressRing uses combinedProgress
+  - ProgressMessage placed below DailyInspiration with sectionProgress, completionCount, totalSections, currentStreak
+  - DataBackup dialog rendered alongside other dialogs
+  - SessionTimer widget rendered at bottom of component tree
+  - Keyboard shortcuts: backupOpen added to closeAllDialogs and dialog guard checks
+
+- Bug fixes / lint:
+  - Fixed react-hooks/set-state-in-effect error in ProgressMessage: converted from useState-based animation to useEffect + DOM manipulation (opacity style on ref)
+  - Removed unused imports (Play, Pause, Square, Clock4) from page.tsx
+  - All lint checks pass: 0 errors / 0 warnings
+  - Production build succeeds with static prerendering
+
+Stage Summary:
+- 1 new hook created: useSectionCompletion.ts
+- 3 new components created: SessionTimer.tsx, DataBackup.tsx, ProgressMessage.tsx
+- 1 file heavily modified: page.tsx (all 4 features integrated)
+- All text in French, all colors via CSS variables, all icons from lucide-react
+- `bun run lint` passes with 0 errors / 0 warnings
+- `bun run build` compiles successfully with static prerendering
+- Total hooks: 8 (useTimer, useReadingProgress, useBookmarks, useTheme, usePracticeStats, useFontSize, useNotes, useSectionCompletion)
+- Total components: 28+ (13 content sections, 14 feature/utility components)

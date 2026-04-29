@@ -5,6 +5,7 @@ import {
   BookOpen, Moon, AlertTriangle, List, Home as HomeIcon, ChevronLeft, ChevronRight,
   Sparkles, Heart, Waves, Star, Clock, Sun, Bookmark, BookmarkCheck, Timer, Hash,
   Search, BarChart3, Minus, ALargeSmall, Download, StickyNote, HelpCircle, Pencil,
+  Database, Check,
 } from 'lucide-react';
 import {
   Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle,
@@ -28,11 +29,15 @@ import { useTheme } from '@/hooks/useTheme';
 import { usePracticeStats } from '@/hooks/usePracticeStats';
 import { useFontSize } from '@/hooks/useFontSize';
 import { useNotes } from '@/hooks/useNotes';
+import { useSectionCompletion } from '@/hooks/useSectionCompletion';
 import SearchDialog from '@/components/book/SearchDialog';
 import StatsDashboard from '@/components/book/StatsDashboard';
 import DailyInspiration from '@/components/book/DailyInspiration';
 import JournalExport from '@/components/book/JournalExport';
 import KeyboardShortcutsDialog from '@/components/book/KeyboardShortcutsDialog';
+import SessionTimer, { useSessionTimer } from '@/components/book/SessionTimer';
+import DataBackup from '@/components/book/DataBackup';
+import ProgressMessage from '@/components/book/ProgressMessage';
 
 /* ─── Navigation sections config ─── */
 const navSections = [
@@ -147,6 +152,7 @@ function NavLinks({
   onToggleBookmark,
   sidebarOpen,
   hasNote,
+  isSectionCompleted,
 }: {
   activeSection: string;
   onNavigate: (id: string) => void;
@@ -157,6 +163,7 @@ function NavLinks({
   onToggleBookmark: (id: string) => void;
   sidebarOpen: boolean;
   hasNote: (id: string) => boolean;
+  isSectionCompleted: (id: string) => boolean;
 }) {
   const bookmarkedSections = navSections.filter(s => bookmarks.includes(s.id));
   const nonBookmarkedSections = navSections.filter(s => !bookmarks.includes(s.id));
@@ -199,6 +206,9 @@ function NavLinks({
                   <div className="flex items-center gap-1 pr-2">
                     {visited && !isBookmarked(section.id) && (
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" title="Visité" />
+                    )}
+                    {isSectionCompleted(section.id) && (
+                      <Check className="size-3 text-[var(--success-sage)] flex-shrink-0" title="Complété" />
                     )}
                     {hasNote(section.id) && (
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--divine-cyan)] flex-shrink-0" title="Note" />
@@ -258,6 +268,9 @@ function NavLinks({
               <div className="flex items-center gap-1 pr-2">
                 {visited && (
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" title="Visité" />
+                )}
+                {isSectionCompleted(section.id) && (
+                  <Check className="size-3 text-[var(--success-sage)] flex-shrink-0" title="Complété" />
                 )}
                 {hasNote(section.id) && (
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--divine-cyan)] flex-shrink-0" title="Note" />
@@ -337,6 +350,7 @@ export default function Home() {
   const [noteDialogOpen, setNoteDialogOpen] = useState(false);
   const [noteSectionId, setNoteSectionId] = useState('');
   const [noteText, setNoteText] = useState('');
+  const [backupOpen, setBackupOpen] = useState(false);
   const isDesktop = useSyncExternalStore(
     (cb) => { window.addEventListener('resize', cb); return () => window.removeEventListener('resize', cb); },
     () => window.innerWidth >= 1024,
@@ -358,10 +372,46 @@ export default function Home() {
   } = usePracticeStats();
   const { fontSize, increaseFontSize, decreaseFontSize } = useFontSize();
   const { notes, setNote, getNote, hasNote } = useNotes();
+  const { completedSections, completionCount, markSectionCompleted, isSectionCompleted } = useSectionCompletion();
+  const sessionTimer = useSessionTimer();
 
   // Defensive: ensure arrays are never undefined during SSR/prerender
   const visitedSections = progress?.visitedSections ?? [];
   const safeBookmarks = bookmarks ?? [];
+
+  // Combined progress: average of visited and completion percentages
+  const completionPct = navSections.length > 0
+    ? Math.round((completionCount / navSections.length) * 100)
+    : 0;
+  const combinedProgress = Math.round((sectionProgress + completionPct) / 2);
+
+  // Session end callback — save elapsed time to practice stats
+  const handleSessionEnd = useCallback((seconds: number) => {
+    const minutes = Math.round(seconds / 60);
+    if (minutes > 0) {
+      addMeditationMinutes(minutes);
+    }
+  }, [addMeditationMinutes]);
+  sessionTimer.setOnSessionEnd(handleSessionEnd);
+
+  /* ─── IntersectionObserver for section reveal animation ─── */
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    const revealElements = document.querySelectorAll('.section-reveal');
+    revealElements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   /* ─── Track scroll position & active section ─── */
   useEffect(() => {
@@ -384,11 +434,36 @@ export default function Home() {
       setActiveSection(current);
       markSectionVisited(current);
       addSectionVisit(current);
+
+      // Detect section completion (scrolled past bottom boundary)
+      for (const section of sectionElements) {
+        const rect = section.el!.getBoundingClientRect();
+        // Section bottom is above viewport middle
+        if (rect.bottom < window.innerHeight / 2) {
+          markSectionCompleted(section.id);
+        }
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [markSectionVisited]);
+  }, [markSectionVisited, markSectionCompleted, addSectionVisit]);
+
+  /* ─── Section scroll reveal via IntersectionObserver ─── */
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -40px 0px' }
+    );
+    document.querySelectorAll('.section-reveal').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const scrollToSection = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -422,6 +497,7 @@ export default function Home() {
     setExportOpen(false);
     setShortcutsOpen(false);
     setNoteDialogOpen(false);
+    setBackupOpen(false);
   }, []);
 
   useEffect(() => {
@@ -438,7 +514,7 @@ export default function Home() {
 
       // Escape closes any open dialog
       if (e.key === 'Escape') {
-        if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen) {
+        if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen || backupOpen) {
           closeAllDialogs();
           e.preventDefault();
           return;
@@ -447,7 +523,7 @@ export default function Home() {
 
       // Don't process other shortcuts when typing or in a dialog
       if (isTyping) return;
-      if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen) return;
+      if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen || backupOpen) return;
 
       // ? key opens shortcuts dialog
       if (e.key === '?') {
@@ -482,7 +558,7 @@ export default function Home() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [searchOpen, statsOpen, exportOpen, shortcutsOpen, noteDialogOpen, activeSection, scrollToSection, closeAllDialogs]);
+  }, [searchOpen, statsOpen, exportOpen, shortcutsOpen, noteDialogOpen, backupOpen, activeSection, scrollToSection, closeAllDialogs]);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -567,6 +643,7 @@ export default function Home() {
             onToggleBookmark={toggleBookmark}
             sidebarOpen={sidebarOpen}
             hasNote={hasNote}
+            isSectionCompleted={isSectionCompleted}
           />
         </div>
 
@@ -591,11 +668,21 @@ export default function Home() {
                 >
                   <Download className="size-3.5" />
                 </button>
-                <p className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-widest uppercase">
-                  Guide Interactif
-                </p>
+                <button
+                  onClick={() => setBackupOpen(true)}
+                  className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                  aria-label="Sauvegarde et restauration"
+                  title="Sauvegarde"
+                >
+                  <Database className="size-3.5" />
+                </button>
               </div>
-              <ProgressRing percentage={sectionProgress} size={32} />
+              <div className="flex flex-col items-end gap-0.5">
+                <ProgressRing percentage={combinedProgress} size={32} />
+                <span className="font-[family-name:var(--font-inter)] text-[8px] text-[var(--text-muted)] tracking-wider">
+                  {completionCount}/{navSections.length} complétés
+                </span>
+              </div>
             </div>
             {/* Font size controls */}
             <div className="flex items-center justify-between">
@@ -623,7 +710,7 @@ export default function Home() {
         )}
         {!sidebarOpen && (
           <div className="px-2 py-3 border-t border-[var(--border-subtle)] flex justify-center">
-            <ProgressRing percentage={sectionProgress} size={28} />
+            <ProgressRing percentage={combinedProgress} size={28} />
           </div>
         )}
       </aside>
@@ -701,6 +788,7 @@ export default function Home() {
                     onToggleBookmark={toggleBookmark}
                     sidebarOpen={true}
                     hasNote={hasNote}
+                    isSectionCompleted={isSectionCompleted}
                   />
                 </div>
                 {/* Mobile footer progress */}
@@ -710,7 +798,7 @@ export default function Home() {
                   <p className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-widest uppercase">
                     Progression
                   </p>
-                  <ProgressRing percentage={sectionProgress} size={32} />
+                  <ProgressRing percentage={combinedProgress} size={32} />
                 </div>
               </SheetContent>
             </Sheet>
@@ -720,24 +808,32 @@ export default function Home() {
         {/* ─── Daily Inspiration Widget ─── */}
         <DailyInspiration />
 
+        {/* ─── Progress Message Widget ─── */}
+        <ProgressMessage
+          sectionProgress={sectionProgress}
+          completionCount={completionCount}
+          totalSections={navSections.length}
+          currentStreak={streaks.current}
+        />
+
         {/* ─── Book Container ─── */}
         <div
           className="max-w-[960px] mx-auto bg-gradient-to-b from-[var(--bg-secondary)] to-[var(--bg-primary)] rounded-md overflow-hidden relative z-10 shadow-[var(--shadow-deep)]"
           style={{ fontSize: `${fontSize.size}px` }}
         >
-          <CoverPage />
-          <WarningPage />
-          <TableOfContents />
-          <Introduction />
-          <PartEA_PointNoir />
-          <PartEB_NomsDivins />
-          <PartEC_DhikrCoeur />
-          <PartED_EtatsSpirituels />
-          <PartCA_QiyamAlLayl />
-          <PartCB_SeanceNocturne />
-          <PartCC_Programme40Jours />
-          <Annexes />
-          <BackCover />
+          <div className="section-reveal" data-reveal-index="0"><CoverPage /></div>
+          <div className="section-reveal" data-reveal-index="1"><WarningPage /></div>
+          <div className="section-reveal" data-reveal-index="2"><TableOfContents /></div>
+          <div className="section-reveal" data-reveal-index="3"><Introduction /></div>
+          <div className="section-reveal" data-reveal-index="4"><PartEA_PointNoir /></div>
+          <div className="section-reveal" data-reveal-index="5"><PartEB_NomsDivins /></div>
+          <div className="section-reveal" data-reveal-index="6"><PartEC_DhikrCoeur /></div>
+          <div className="section-reveal" data-reveal-index="7"><PartED_EtatsSpirituels /></div>
+          <div className="section-reveal" data-reveal-index="8"><PartCA_QiyamAlLayl /></div>
+          <div className="section-reveal" data-reveal-index="9"><PartCB_SeanceNocturne /></div>
+          <div className="section-reveal" data-reveal-index="10"><PartCC_Programme40Jours /></div>
+          <div className="section-reveal" data-reveal-index="11"><Annexes /></div>
+          <div className="section-reveal" data-reveal-index="12"><BackCover /></div>
         </div>
 
         {/* ─── Section Note Buttons Overlay ─── */}
@@ -758,6 +854,9 @@ export default function Home() {
 
         {/* ─── Footer ─── */}
         <footer className="text-center py-8 px-4 mt-auto">
+          <div className="footer-ornament">
+            <span className="footer-ornament-diamond">✦</span>
+          </div>
           <p className="font-[family-name:var(--font-inter)] text-[10px] text-[var(--text-muted)] tracking-[3px] uppercase">
             L&apos;Alchimie du Miroir — Niveau 3 : Maîtrise
           </p>
@@ -803,8 +902,15 @@ export default function Home() {
 
       {/* ─── Floating Mobile TOC Button ─── */}
       <button
-        onClick={scrollToTop}
-        className={`no-print lg:hidden fixed bottom-[76px] right-6 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] shadow-[0_4px_20px_rgba(201,162,39,0.3)] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${
+        onClick={(e) => {
+          const btn = e.currentTarget;
+          const ripple = document.createElement('span');
+          ripple.className = 'back-to-top-ripple';
+          btn.appendChild(ripple);
+          setTimeout(() => ripple.remove(), 500);
+          scrollToTop();
+        }}
+        className={`no-print lg:hidden fixed bottom-[76px] right-6 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] shadow-[0_4px_20px_rgba(201,162,39,0.3)] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 back-to-top-btn ${
           showBackToTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
         aria-label="Retour en haut"
@@ -873,6 +979,15 @@ export default function Home() {
         onNoteTextChange={setNoteText}
         onSave={saveNote}
       />
+
+      {/* ─── Data Backup Dialog ─── */}
+      <DataBackup
+        open={backupOpen}
+        onOpenChange={setBackupOpen}
+      />
+
+      {/* ─── Session Timer Widget ─── */}
+      <SessionTimer onSessionEnd={handleSessionEnd} />
     </div>
   );
 }
@@ -991,6 +1106,11 @@ function ScrollProgressScript() {
       const el = document.getElementById('scroll-progress');
       if (el) {
         el.style.width = `${scrolled}%`;
+        if (scrolled >= 90) {
+          el.classList.add('scroll-progress-complete');
+        } else {
+          el.classList.remove('scroll-progress-complete');
+        }
       }
     };
 
