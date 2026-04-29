@@ -222,3 +222,113 @@ Stage Summary:
 - 3 hooks rewritten to use stable `useState` pattern instead of `useSyncExternalStore`
 - `bun run lint` passes with 0 errors / 0 warnings
 - Full feature set now operational: 13 book sections, 4 timers, Dhikr counter, bookmarks, reading progress, dark/light theme, toast notifications, breathing guide animation
+
+---
+Task ID: 8f + 8g + 8h + 8b
+Agent: frontend-styling-expert
+Task: Round 2 styling improvements for the L'Alchimie du Miroir spiritual guide app
+
+Work Log:
+- 1. Sidebar Scrollbar: Added `sidebar-scroll-wrapper` class — 4px thin gold-tinted scrollbar, hidden by default, appears on hover (CSS transitions for webkit + scrollbar-width toggle for Firefox)
+- 2. Mobile Bottom Nav Bar: Fixed bottom navigation with 4 items (Accueil, Timers, Dhikr, Favoris) — icons + labels, active gold highlight with top indicator bar, slide-up animation on page load, `lg:hidden`, 60px height with safe-area-inset-bottom padding, back-to-top button repositioned above nav
+- 3. Arabic Text Rendering: Wrapped ArabicVerse in `.arabic-verse-block` — thin gold border, repeating 45° geometric CSS gradient pattern (Islamic motif), corner ornament stars (✦) via ::before/::after + child spans for bottom corners, soft text-shadow, improved letter-spacing (0.04em), light theme variants
+- 4. Micro-interactions: Nav ripple effect (gold wave from click point via JS createRipple), table header underline animation (.th-hover-line::after scaleX), table row hover lift (.styled-table-row translateY(-1px) + shadow), OrnamentDivider bounce on scroll-into-view via IntersectionObserver + bounceGentle animation, WritingArea typing cursor blink (.writing-area-wrapper:focus-within), PhaseCard icon float-rotate animation on hover (.phase-card-icon), button active translateY(1px) press effect
+- 5. Timer Polish: Progress bar shimmer sweep when running (.timer-progress-shimmer), tabular-nums on timer display for digital clock feel, orbiting gold dot around timer when running (.timer-orbit-dot with orbitDot keyframe)
+- 6. Progress Ring: Pulse animation on progress change (progressPulse via DOM ref classList manipulation to avoid React setState-in-effect lint error), milestone glow at 25/50/75/100% (progressGlow animation, brighter gold-light color)
+- 7. Print Improvements: @page rules for top-center header + bottom-right page numbers, fallback CSS counter (page-section counter-increment + ::before header + ::after page number), all styles suppressed in print
+- 8. 11 new CSS keyframe animations added: progressPulse, progressGlow, orbitDot, progressShimmer, bounceGentle, floatRotate, cursorBlink, rippleSpread, slideUp, underSlide
+- Files modified: globals.css, page.tsx, BookSections.tsx, MeditationTimer.tsx
+- Lint passes clean: 0 errors / 0 warnings
+
+Stage Summary:
+- All 7 improvement areas implemented successfully across 4 files
+- No new lint errors introduced
+- ProgressRing refactored to use DOM ref classList (avoiding setState-in-effect)
+- Mobile bottom nav integrates with existing bookmark system
+- Arabic verse blocks now have distinctive decorative styling with geometric patterns
+
+---
+Task ID: 8c + 8d + 8e
+Agent: fullstack-developer
+Task: Add search, practice stats dashboard, and collapsible sections
+
+Work Log:
+- Feature 1: Search / Find in Book
+  - Created src/lib/searchIndex.ts — static search index with 60+ entries covering all 13 book sections
+  - Searchable content types: titles, subtitles, Arabic verses (with original text), body text, quotes, glossary terms
+  - Diacritics-stripped fuzzy matching (normalize NFD + toLowerCase + includes)
+  - Typed SearchEntry interface with sectionId, sectionTitle, type, text, displayText, optional arabicText
+  - Created src/components/book/SearchDialog.tsx — cmdk-based command palette (Ctrl+K / Cmd+K)
+  - Uses shadcn/ui CommandDialog, CommandInput, CommandList, CommandGroup, CommandItem
+  - Results grouped by section title with type badges (Titre, Section, Verset, Contenu, Citation, Glossaire)
+  - Highlighted matching text with gold background marks
+  - Result count display ("X résultats trouvés")
+  - Click-to-navigate: scrolls to section and closes dialog
+  - Search icon button added to sidebar header (both expanded and collapsed states)
+  - Search icon button added to mobile header
+  - Keyboard shortcut: Ctrl+K / Cmd+K opens search globally
+
+- Feature 2: Practice Stats Dashboard
+  - Created src/hooks/usePracticeStats.ts — localStorage-backed practice statistics
+  - Tracks daily records: { date, sectionsVisited[], meditationMinutes, dhikrCount }
+  - Max 365 days of history with automatic trimming
+  - Calculates current streak and longest streak from daily practice dates
+  - Exports: addSectionVisit, addMeditationMinutes, addDhikrCount, resetStats
+  - Created src/components/book/StatsDashboard.tsx — Dialog-based dashboard
+  - 8 stat cards in a 2×4 grid: sections visited, days practiced, current streak, longest streak, meditation time, dhikr total, bookmarks, last practice date
+  - Progress bar showing overall section completion
+  - Accent colors per card type (gold, indigo, cyan, sage)
+  - "Réinitialiser les statistiques" button with confirmation dialog
+  - Stats icon (BarChart3) added to sidebar footer
+  - Practice stats integrated into page.tsx: section visits tracked on scroll, meditation/dhikr callbacks wired
+  - Extended MeditationTimer.tsx: added optional onComplete callback prop — fires on timer completion with elapsed minutes
+  - Extended DhikrCounter.tsx: added optional onCount callback prop — fires on each increment with new count
+  - Stats dashboard connected to all data sources in page.tsx
+
+- Feature 3: Collapsible Sections
+  - Created src/components/book/CollapsibleSection.tsx — reusable collapse wrapper component
+  - Shows first N children (previewLines, default 2) as preview when collapsed
+  - "Voir plus" / "Voir moins" toggle button with ChevronDown/ChevronUp icons
+  - Smooth max-height animation (0.4s ease-in-out) with opacity transition
+  - Collapse state persisted in localStorage per section ID (alchimie-collapse-{id})
+  - SSR-safe: reads initial state from localStorage via useState lazy initializer
+  - Applied to 4 long sections in BookSections.tsx:
+    - PartEB_NomsDivins: Groups 2-5 (Puissance, Connaissance, Suffisance, Beauté) collapsible
+    - PartEC_DhikrCoeur: Technique steps + signs checklist collapsible
+    - PartCB_SeanceNocturne: 60-min session structure + variantes collapsible
+    - PartCC_Programme40Jours: Week 3 example + 40-day tracking table + bilan exercise collapsible
+
+- Bug fixes:
+  - Fixed react-hooks/set-state-in-effect lint errors: converted useEffect+setState patterns to useState lazy initializers
+  - All lint checks pass: 0 errors, 0 warnings
+
+Stage Summary:
+- 4 new files created: searchIndex.ts, SearchDialog.tsx, StatsDashboard.tsx, CollapsibleSection.tsx
+- 1 new hook created: usePracticeStats.ts
+- 2 existing components updated: MeditationTimer.tsx (onComplete prop), DhikrCounter.tsx (onCount prop)
+- 2 existing files updated: page.tsx (search/stats integration), BookSections.tsx (collapsible wrappers)
+- All text in French, all colors via CSS variables, no backend APIs
+- `bun run lint` passes with 0 errors / 0 warnings
+
+---
+Task ID: 8
+Agent: Main (coordinator)
+Task: Round 2 — QA, styling improvements, and new features
+
+Work Log:
+- QA: Verified lint passes clean (0 errors), dev server compiles with 0 runtime errors
+- QA: agent-browser console clean after fresh reload, zero JS errors across all sections
+- QA: VLM visual analysis confirms: polished dark theme, working mobile bottom nav, no layout issues
+- Coordinated 2 parallel subagents for styling + features:
+  - frontend-styling-expert: 9 styling improvement areas across 4 files
+  - fullstack-developer: 3 new features (search, stats dashboard, collapsible sections)
+- Fixed remaining sidebar scrollbar issue (VLM-flagged: "partially cut off")
+- Verified all new features work: search (Ctrl+K), stats dashboard, collapsible sections, mobile bottom nav
+
+Stage Summary:
+- Application fully stable — 0 runtime errors, 0 lint errors
+- Total components: 20+ (13 content sections, 6 feature components, 4 shared components)
+- Total hooks: 5 (useTimer, useReadingProgress, useBookmarks, useTheme, usePracticeStats)
+- Total features: Search (Ctrl+K), Stats Dashboard, Bookmarks, Reading Progress, Dark/Light Theme, Dhikr Counter, Timer Notifications, Collapsible Sections
+- Styling: 20+ CSS animations, mobile bottom nav, Arabic verse decoration, micro-interactions, print page numbers
+- Ready for continued development cycles via cron job

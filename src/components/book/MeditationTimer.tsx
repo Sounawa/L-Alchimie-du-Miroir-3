@@ -10,6 +10,7 @@ interface MeditationTimerProps {
   title: string;
   subtitle: string;
   initialMinutes: number;
+  onComplete?: (minutesElapsed: number) => void;
 }
 
 const timerMessages: Record<string, { title: string; description: string }> = {
@@ -36,7 +37,7 @@ const defaultMessage = {
   description: 'Votre méditation est terminée. Prenez quelques instants pour intégrer cette expérience.',
 };
 
-export default function MeditationTimer({ id, title, subtitle, initialMinutes }: MeditationTimerProps) {
+export default function MeditationTimer({ id, title, subtitle, initialMinutes, onComplete }: MeditationTimerProps) {
   const { display, timeLeft, isRunning, isPaused, progress, start, pause, reset } = useTimer(initialMinutes * 60);
   const prevRunningRef = useRef(false);
   const hasNotifiedRef = useRef(false);
@@ -50,6 +51,7 @@ export default function MeditationTimer({ id, title, subtitle, initialMinutes }:
         title: msg.title,
         description: msg.description,
       });
+      onComplete?.(initialMinutes);
     }
     if (isRunning) {
       prevRunningRef.current = true;
@@ -97,11 +99,15 @@ export default function MeditationTimer({ id, title, subtitle, initialMinutes }:
         </div>
       )}
 
+      {/* Timer display with orbit dot */}
       <div className="timer-display my-8 text-center">
-        <div className="inline-block">
+        <div className="timer-orbit inline-block">
+          {isRunning && !isPaused && (
+            <div className="timer-orbit-dot" />
+          )}
           <span
             className="font-[family-name:var(--font-amiri)] text-[clamp(48px,10vw,80px)] font-bold text-[var(--gold-primary)]"
-            style={{ textShadow: '0 0 40px rgba(201,162,39,0.5), 0 0 80px rgba(201,162,39,0.2)' }}
+            style={{ textShadow: '0 0 40px rgba(201,162,39,0.5), 0 0 80px rgba(201,162,39,0.2)', fontVariantNumeric: 'tabular-nums' }}
           >
             {display}
           </span>
@@ -143,10 +149,10 @@ export default function MeditationTimer({ id, title, subtitle, initialMinutes }:
         </button>
       </div>
 
-      {/* Progress bar */}
+      {/* Progress bar with shimmer */}
       <div className="w-full h-1.5 bg-[rgba(13,17,23,0.7)] rounded-full overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-[var(--gold-dark)] via-[var(--gold-primary)] to-[var(--gold-light)] rounded-full transition-all duration-300 ease-linear"
+          className={`h-full bg-gradient-to-r from-[var(--gold-dark)] via-[var(--gold-primary)] to-[var(--gold-light)] rounded-full transition-all duration-300 ease-linear ${isRunning && !isPaused ? 'timer-progress-shimmer' : ''}`}
           style={{ width: `${Math.min(progress * 100, 100)}%` }}
         />
       </div>

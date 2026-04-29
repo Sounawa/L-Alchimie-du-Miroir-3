@@ -3,7 +3,8 @@
 import { useState, useEffect, useCallback, useSyncExternalStore, useRef } from 'react';
 import {
   BookOpen, Moon, AlertTriangle, List, Home as HomeIcon, ChevronLeft, ChevronRight,
-  Sparkles, Heart, Waves, Star, Clock, Sun, Bookmark, BookmarkCheck,
+  Sparkles, Heart, Waves, Star, Clock, Sun, Bookmark, BookmarkCheck, Timer, Hash,
+  Search, BarChart3,
 } from 'lucide-react';
 import {
   Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle,
@@ -17,6 +18,9 @@ import {
 import { useReadingProgress } from '@/hooks/useReadingProgress';
 import { useBookmarks } from '@/hooks/useBookmarks';
 import { useTheme } from '@/hooks/useTheme';
+import { usePracticeStats } from '@/hooks/usePracticeStats';
+import SearchDialog from '@/components/book/SearchDialog';
+import StatsDashboard from '@/components/book/StatsDashboard';
 
 /* ─── Navigation sections config ─── */
 const navSections = [
@@ -41,9 +45,32 @@ function ProgressRing({ percentage, size = 36 }: { percentage: number; size?: nu
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - percentage / 100);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const prevPctRef = useRef(percentage);
+  const isMilestone = [25, 50, 75, 100].includes(percentage);
+
+  useEffect(() => {
+    if (prevPctRef.current !== percentage) {
+      const el = svgRef.current;
+      if (el) {
+        // Trigger pulse animation via DOM class manipulation (avoids setState in effect)
+        el.classList.remove('progress-ring-pulse', 'progress-ring-glow');
+        void el.offsetWidth; // force reflow
+        el.classList.add('progress-ring-pulse');
+        if (isMilestone) {
+          el.classList.add('progress-ring-glow');
+        }
+        setTimeout(() => {
+          el.classList.remove('progress-ring-pulse');
+          if (isMilestone) el.classList.remove('progress-ring-glow');
+        }, isMilestone ? 3000 : 500);
+      }
+      prevPctRef.current = percentage;
+    }
+  }, [percentage, isMilestone]);
 
   return (
-    <svg width={size} height={size} className="flex-shrink-0">
+    <svg ref={svgRef} width={size} height={size} className="flex-shrink-0">
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -57,7 +84,7 @@ function ProgressRing({ percentage, size = 36 }: { percentage: number; size?: nu
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="var(--gold-primary)"
+        stroke={isMilestone ? 'var(--gold-light)' : 'var(--gold-primary)'}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeDasharray={circumference}
@@ -70,7 +97,7 @@ function ProgressRing({ percentage, size = 36 }: { percentage: number; size?: nu
         y={size / 2}
         textAnchor="middle"
         dominantBaseline="central"
-        fill="var(--gold-primary)"
+        fill={isMilestone ? 'var(--gold-light)' : 'var(--gold-primary)'}
         fontSize={9}
         fontFamily="Inter, sans-serif"
         fontWeight="600"
@@ -82,6 +109,22 @@ function ProgressRing({ percentage, size = 36 }: { percentage: number; size?: nu
 }
 
 /* ─── NavLinks component ─── */
+/* ─── Ripple handler ─── */
+function createRipple(e: React.MouseEvent<HTMLButtonElement>) {
+  const btn = e.currentTarget;
+  const rect = btn.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement('span');
+  ripple.className = 'nav-ripple';
+  ripple.style.width = ripple.style.height = `${size}px`;
+  ripple.style.left = `${x - size / 2}px`;
+  ripple.style.top = `${y - size / 2}px`;
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+}
+
 function NavLinks({
   activeSection,
   onNavigate,
@@ -119,11 +162,12 @@ function NavLinks({
             return (
               <div key={section.id} className="flex items-center group">
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    createRipple(e);
                     onNavigate(section.id);
                     onNav?.();
                   }}
-                  className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 w-full ${
+                  className={`nav-ripple-container flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 w-full ${
                     isActive
                       ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
@@ -174,11 +218,12 @@ function NavLinks({
         return (
           <div key={section.id} className="flex items-center group">
             <button
-              onClick={() => {
+              onClick={(e) => {
+                createRipple(e);
                 onNavigate(section.id);
                 onNav?.();
               }}
-              className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 w-full ${
+              className={`nav-ripple-container flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 w-full ${
                 isActive
                   ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
@@ -265,6 +310,8 @@ function ThemeToggle({ isDark, toggle }: { isDark: boolean; toggle: () => void }
 /* ─── Main Page ─── */
 export default function Home() {
   const [activeSection, setActiveSection] = useState('cover');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
   const isDesktop = useSyncExternalStore(
     (cb) => { window.addEventListener('resize', cb); return () => window.removeEventListener('resize', cb); },
     () => window.innerWidth >= 1024,
@@ -279,6 +326,11 @@ export default function Home() {
   const { progress, showContinue, sectionProgress, markSectionVisited, restoreScrollPosition, dismissContinue } = useReadingProgress(navSections);
   const { bookmarks, isBookmarked, toggleBookmark } = useBookmarks();
   const { theme, toggleTheme, isDark } = useTheme();
+  const {
+    streaks, totalDaysPracticed, addSectionVisit,
+    addMeditationMinutes, addDhikrCount, resetStats,
+    stats: practiceStatsData,
+  } = usePracticeStats();
 
   // Defensive: ensure arrays are never undefined during SSR/prerender
   const visitedSections = progress?.visitedSections ?? [];
@@ -304,6 +356,7 @@ export default function Home() {
       }
       setActiveSection(current);
       markSectionVisited(current);
+      addSectionVisit(current);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -323,6 +376,17 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  /* ─── Keyboard shortcut: Ctrl+K / Cmd+K for search ─── */
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -356,6 +420,25 @@ export default function Home() {
             </div>
           )}
           <div className="ml-auto flex items-center gap-1">
+            {sidebarOpen && (
+              <button
+                onClick={() => setSearchOpen(true)}
+                className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                aria-label="Rechercher"
+                title="Rechercher (Ctrl+K)"
+              >
+                <Search className="size-4" />
+              </button>
+            )}
+            {!sidebarOpen && (
+              <button
+                onClick={() => setSearchOpen(true)}
+                className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                aria-label="Rechercher"
+              >
+                <Search className="size-4" />
+              </button>
+            )}
             <ThemeToggle isDark={isDark} toggle={toggleTheme} />
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -368,7 +451,7 @@ export default function Home() {
         </div>
 
         {/* Nav Links */}
-        <div className="flex-1 overflow-y-auto py-3 px-2 scrollbar-thin" style={{ scrollbarWidth: 'thin' }}>
+        <div className="flex-1 overflow-y-auto py-3 px-2 sidebar-scroll-wrapper">
           <NavLinks
             activeSection={activeSection}
             onNavigate={scrollToSection}
@@ -383,9 +466,19 @@ export default function Home() {
         {/* Sidebar Footer */}
         {sidebarOpen && (
           <div className="px-4 py-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
-            <p className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-widest uppercase">
-              Guide Interactif
-            </p>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setStatsOpen(true)}
+                className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                aria-label="Statistiques de pratique"
+                title="Statistiques"
+              >
+                <BarChart3 className="size-3.5" />
+              </button>
+              <p className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-widest uppercase">
+                Guide Interactif
+              </p>
+            </div>
             <ProgressRing percentage={sectionProgress} size={32} />
           </div>
         )}
@@ -423,6 +516,14 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setSearchOpen(true)}
+              className="p-2 rounded-lg transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+              aria-label="Rechercher"
+              title="Rechercher (Ctrl+K)"
+            >
+              <Search className="size-5" />
+            </button>
             <ThemeToggle isDark={isDark} toggle={toggleTheme} />
             {/* Mobile Nav Sheet */}
             <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
@@ -504,10 +605,44 @@ export default function Home() {
         </footer>
       </main>
 
+      {/* ─── Mobile Bottom Navigation Bar ─── */}
+      <nav className="mobile-bottom-nav no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around h-[60px] border-t border-[var(--border-subtle)]"
+        style={{ background: 'rgba(13,17,23,0.95)', backdropFilter: 'blur(12px) saturate(180%)' }}
+      >
+        <button
+          onClick={() => scrollToSection('cover')}
+          className={`mobile-bottom-nav-item relative flex flex-col items-center gap-0.5 py-1 px-3 ${activeSection === 'cover' || activeSection === 'introduction' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
+        >
+          <BookOpen className="size-5" />
+          <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-wider">Accueil</span>
+        </button>
+        <button
+          onClick={() => scrollToSection('point-noir')}
+          className={`mobile-bottom-nav-item relative flex flex-col items-center gap-0.5 py-1 px-3 ${activeSection === 'point-noir' || activeSection === 'noms-divins' || activeSection === 'dhikr-coeur' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
+        >
+          <Timer className="size-5" />
+          <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-wider">Timers</span>
+        </button>
+        <button
+          onClick={() => scrollToSection('dhikr-coeur')}
+          className={`mobile-bottom-nav-item relative flex flex-col items-center gap-0.5 py-1 px-3 ${activeSection === 'dhikr-coeur' ? 'active text-[var(--gold-primary)]' : 'text-[var(--text-muted)]'}`}
+        >
+          <Hash className="size-5" />
+          <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-wider">Dhikr</span>
+        </button>
+        <button
+          onClick={() => setMobileNavOpen(true)}
+          className={`mobile-bottom-nav-item relative flex flex-col items-center gap-0.5 py-1 px-3 ${safeBookmarks.length > 0 ? 'text-[var(--gold-dark)]' : 'text-[var(--text-muted)]'}`}
+        >
+          <BookmarkCheck className="size-5" />
+          <span className="font-[family-name:var(--font-inter)] text-[9px] tracking-wider">Favoris</span>
+        </button>
+      </nav>
+
       {/* ─── Floating Mobile TOC Button ─── */}
       <button
         onClick={scrollToTop}
-        className={`no-print lg:hidden fixed bottom-6 right-6 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] shadow-[0_4px_20px_rgba(201,162,39,0.3)] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${
+        className={`no-print lg:hidden fixed bottom-[76px] right-6 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] shadow-[0_4px_20px_rgba(201,162,39,0.3)] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 ${
           showBackToTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
         aria-label="Retour en haut"
@@ -526,6 +661,32 @@ export default function Home() {
 
       {/* ─── Scroll Progress Script ─── */}
       <ScrollProgressScript />
+
+      {/* ─── Search Dialog ─── */}
+      <SearchDialog
+        open={searchOpen}
+        onOpenChange={setSearchOpen}
+        onNavigate={scrollToSection}
+      />
+
+      {/* ─── Stats Dashboard ─── */}
+      <StatsDashboard
+        open={statsOpen}
+        onOpenChange={setStatsOpen}
+        sectionsVisited={visitedSections.length}
+        totalSections={navSections.length}
+        bookmarkCount={safeBookmarks.length}
+        currentStreak={streaks.current}
+        longestStreak={streaks.longest}
+        lastPracticeDate={streaks.lastDate}
+        totalMeditationMinutes={practiceStatsData.totalMeditationMinutes}
+        totalDhikrCount={practiceStatsData.totalDhikrCount}
+        totalDaysPracticed={totalDaysPracticed}
+        onReset={() => {
+          resetStats();
+          setStatsOpen(false);
+        }}
+      />
     </div>
   );
 }

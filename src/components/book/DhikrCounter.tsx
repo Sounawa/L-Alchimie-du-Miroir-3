@@ -9,12 +9,14 @@ interface DhikrCounterProps {
   defaultTarget?: number;
   label?: string;
   dhikrPhrase?: string;
+  onCount?: (count: number) => void;
 }
 
 export default function DhikrCounter({
   defaultTarget = 33,
   label = 'Compteur de Dhikr',
   dhikrPhrase = 'سُبْحَانَ اللَّهِ',
+  onCount,
 }: DhikrCounterProps) {
   const [count, setCount] = useState(0);
   const [target, setTarget] = useState(defaultTarget);
@@ -45,13 +47,14 @@ export default function DhikrCounter({
         if (completeTimeoutRef.current) clearTimeout(completeTimeoutRef.current);
         completeTimeoutRef.current = setTimeout(() => setIsCompleted(false), 3000);
       }
+      onCount?.(newCount);
       return newCount;
     });
     setIsPulsing(true);
     setShowRipple(true);
     setTimeout(() => setIsPulsing(false), 200);
     setTimeout(() => setShowRipple(false), 600);
-  }, [isCompleted, target]);
+  }, [isCompleted, target, onCount]);
 
   const reset = useCallback(() => {
     setCount(0);

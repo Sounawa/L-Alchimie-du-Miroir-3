@@ -2,14 +2,38 @@
 
 import MeditationTimer from './MeditationTimer';
 import DhikrCounter from './DhikrCounter';
-import { useState } from 'react';
+import CollapsibleSection from './CollapsibleSection';
+import { useState, useEffect, useRef } from 'react';
 import { AlertTriangle, BookOpen, Star, Heart, Moon, Sun, Shield, Eye, Sparkles, ChevronRight } from 'lucide-react';
 
 /* ──────────────────────────── Shared Components ──────────────────────────── */
 
 function OrnamentDivider({ symbol = '✦ ✦ ✦' }: { symbol?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="ornament-divider text-center my-12 text-2xl text-[var(--gold-primary)] opacity-40 tracking-[18px] select-none">
+    <div
+      ref={ref}
+      className="ornament-divider text-center my-12 text-2xl text-[var(--gold-primary)] opacity-40 tracking-[18px] select-none"
+      style={visible ? { animation: 'bounceGentle 0.6s ease-out' } : undefined}
+    >
       {symbol}
     </div>
   );
@@ -40,12 +64,14 @@ function SubHeading({ title }: { title: string }) {
 
 function ArabicVerse({ arabic, translation }: { arabic: string; translation?: string }) {
   return (
-    <div className="my-6">
-      <p className="arabic font-[family-name:var(--font-naskh)] rtl text-[28px] md:text-[30px] text-[var(--gold-light)] text-center my-6 leading-[1.9] tracking-[2px]">
+    <div className="arabic-verse-block my-6">
+      <span className="arabic-verse-corner-bl" aria-hidden="true">✦</span>
+      <span className="arabic-verse-corner-br" aria-hidden="true">✦</span>
+      <p className="arabic-text font-[family-name:var(--font-naskh)] rtl text-[28px] md:text-[30px] text-[var(--gold-light)] text-center my-4 leading-[1.9]">
         {arabic}
       </p>
       {translation && (
-        <p className="arabic-translation italic text-[var(--text-muted)] text-center text-sm -mt-[18px] mb-7 px-5">
+        <p className="arabic-translation italic text-[var(--text-muted)] text-center text-sm mt-2 px-5">
           {translation}
         </p>
       )}
@@ -105,11 +131,14 @@ function ExerciseBox({ title = 'Exercice Pratique', children }: { title?: string
 
 function WritingArea({ placeholder = 'Écrivez vos réflexions ici...', rows = 5 }: { placeholder?: string; rows?: number }) {
   return (
-    <textarea
-      className="writing-area w-full min-h-[140px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[10px] p-[18px] text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-base resize-y outline-none transition-all duration-300 focus:border-solid"
-      placeholder={placeholder}
-      rows={rows}
-    />
+    <div className="writing-area-wrapper relative">
+      <textarea
+        className="writing-area w-full min-h-[140px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[10px] p-[18px] text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-base resize-y outline-none transition-all duration-300 focus:border-solid"
+        placeholder={placeholder}
+        rows={rows}
+      />
+      <span className="writing-cursor" aria-hidden="true" />
+    </div>
   );
 }
 
@@ -120,7 +149,7 @@ function StyledTable({ headers, rows }: { headers: string[]; rows: (string | Rea
         <thead>
           <tr className="bg-gradient-to-r from-[rgba(77,28,107,0.4)] to-[rgba(201,162,39,0.15)]">
             {headers.map((h, i) => (
-              <th key={i} className="font-[family-name:var(--font-inter)] text-[13px] font-semibold text-[var(--gold-light)] uppercase tracking-wider px-5 py-3.5 text-left border-b border-[var(--border-glow)]">
+              <th key={i} className="th-hover-line font-[family-name:var(--font-inter)] text-[13px] font-semibold text-[var(--gold-light)] uppercase tracking-wider px-5 py-3.5 text-left border-b border-[var(--border-glow)]">
                 {h}
               </th>
             ))}
@@ -128,7 +157,7 @@ function StyledTable({ headers, rows }: { headers: string[]; rows: (string | Rea
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-[var(--border-subtle)] transition-colors hover:bg-[rgba(77,28,107,0.08)]">
+            <tr key={i} className="styled-table-row border-b border-[var(--border-subtle)] hover:bg-[rgba(77,28,107,0.08)]">
               {row.map((cell, j) => (
                 <td key={j} className="px-5 py-3.5 text-[var(--text-secondary)] font-[family-name:var(--font-cormorant)] text-[15px]">
                   {cell}
@@ -156,7 +185,7 @@ function MunajatBox({ title, children }: { title: string; children: React.ReactN
 function PhaseCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
     <div className="phase-card bg-gradient-to-b from-[rgba(28,33,40,0.8)] to-[rgba(22,27,34,0.9)] border border-[var(--border-subtle)] rounded-2xl p-[26px] text-center transition-all duration-400 hover:-translate-y-1.5 hover:border-[var(--mystic-indigo)] hover:shadow-[0_12px_35px_rgba(77,28,107,0.25),inset_0_1px_0_rgba(201,162,39,0.08)]">
-      <div className="text-4xl mb-4 transition-transform duration-400 hover:scale-110">{icon}</div>
+      <div className="phase-card-icon text-4xl mb-4 transition-transform duration-400 hover:scale-110">{icon}</div>
       <h4 className="font-[family-name:var(--font-amiri)] text-lg text-[var(--gold-light)] mb-2" style={{ textShadow: '0 0 15px rgba(212,175,55,0.1)' }}>{title}</h4>
       <p className="font-[family-name:var(--font-cormorant)] text-sm text-[var(--text-muted)] leading-relaxed">{description}</p>
     </div>
@@ -571,6 +600,7 @@ export function PartEB_NomsDivins() {
         initialMinutes={20}
       />
 
+      <CollapsibleSection id="noms-divins-groups" title="Autres groupes de Noms Divins" previewLines={2}>
       {/* ── Groupe 2 : Puissance ── */}
       <SubHeading title="Groupe 2 : Les Noms de la Puissance" />
 
@@ -643,6 +673,7 @@ export function PartEB_NomsDivins() {
           ['الْبَرُّ', 'Al-Barr', 'Le Bienfaisant'],
         ]}
       />
+      </CollapsibleSection>
 
       <ExerciseBox title="Exercice : Inversion par les Noms Divins">
         <div className="space-y-6 mt-2">
@@ -732,6 +763,7 @@ export function PartEC_DhikrCoeur() {
         </div>
       </Callout>
 
+      <CollapsibleSection id="dhikr-coeur-technique" title="Technique et signes du Dhikr" previewLines={2}>
       <SubHeading title="Technique du Dhikr du Cœur" />
 
       <NumberedSteps
@@ -772,6 +804,7 @@ export function PartEC_DhikrCoeur() {
           </label>
         ))}
       </div>
+      </CollapsibleSection>
 
       <MeditationTimer
         id="timer-dhikr-coeur"
@@ -1084,6 +1117,7 @@ export function PartCB_SeanceNocturne() {
         ]}
       />
 
+      <CollapsibleSection id="seance-nocturne-structure" title="Structure détaillée de la séance" previewLines={2}>
       <SubHeading title="Structure de la Séance (60 min)" />
 
       <div className="my-8 bg-gradient-to-b from-[rgba(28,33,40,0.8)] to-[rgba(22,27,34,0.9)] border border-[var(--border-glow)] rounded-[18px] p-6 md:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.3),var(--shadow-gold)]">
@@ -1123,6 +1157,7 @@ export function PartCB_SeanceNocturne() {
           ['Séance Intensive', '90 min', 'Point Noir prolongé + Noms Divins', 'Jours de congé / retraite'],
         ]}
       />
+      </CollapsibleSection>
 
       <MeditationTimer
         id="timer-seance-nocturne"
@@ -1174,6 +1209,7 @@ export function PartCC_Programme40Jours() {
         ))}
       </div>
 
+      <CollapsibleSection id="programme-40-jours-details" title="Détails du programme et suivi" previewLines={2}>
       <SubHeading title="Exemple : Semaine 3 (Phase 2)" />
 
       <StyledTable
@@ -1253,6 +1289,7 @@ export function PartCC_Programme40Jours() {
           </div>
         </div>
       </ExerciseBox>
+      </CollapsibleSection>
 
       <OrnamentDivider />
     </PageSection>

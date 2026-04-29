@@ -549,6 +549,73 @@ table tbody tr {
   50% { transform: scale(1.25); opacity: 1; }
 }
 
+/* Progress ring pulse on change */
+@keyframes progressPulse {
+  0% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+  50% { transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(201,162,39,0.4)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
+}
+
+/* Progress ring milestone glow */
+@keyframes progressGlow {
+  0% { filter: drop-shadow(0 0 0 transparent); }
+  50% { filter: drop-shadow(0 0 12px rgba(201,162,39,0.7)); }
+  100% { filter: drop-shadow(0 0 0 transparent); }
+}
+
+/* Timer orbit dot */
+@keyframes orbitDot {
+  from { transform: rotate(0deg) translateX(52px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(52px) rotate(-360deg); }
+}
+
+/* Timer progress shimmer sweep */
+@keyframes progressShimmer {
+  0% { background-position: -100% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Bounce gentle for ornament divider */
+@keyframes bounceGentle {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+  50% { transform: translateY(-3px); }
+  70% { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+}
+
+/* Float + rotate for PhaseCard icons */
+@keyframes floatRotate {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-4px) rotate(3deg); }
+  50% { transform: translateY(-2px) rotate(0deg); }
+  75% { transform: translateY(-4px) rotate(-3deg); }
+}
+
+/* Typing cursor blink */
+@keyframes cursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Ripple effect for nav items */
+@keyframes rippleSpread {
+  0% { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+/* Slide-up for mobile bottom nav */
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Underline slide-in for table headers */
+@keyframes underSlide {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 /* Dhikr counter pulse */
 @keyframes dhikrPulse {
   0% { transform: scale(1); }
@@ -567,6 +634,302 @@ table tbody tr {
   to { transform: translateY(0); opacity: 1; }
 }
 
+/* ──────────────────────── SIDEBAR SCROLLBAR (hide-default, show-on-hover) ──────────────────────── */
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(201,162,39,0.25) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(201,162,39,0.25);
+  border-radius: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(201,162,39,0.5);
+}
+
+/* Hide scrollbar by default, show on hover for sidebar container */
+.sidebar-scroll-wrapper {
+  scrollbar-width: none;
+}
+
+.sidebar-scroll-wrapper:hover {
+  scrollbar-width: thin;
+}
+
+.sidebar-scroll-wrapper::-webkit-scrollbar {
+  width: 0px;
+}
+
+.sidebar-scroll-wrapper:hover::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll-wrapper::-webkit-scrollbar-thumb {
+  background: rgba(201,162,39,0.25);
+  border-radius: 4px;
+}
+
+.sidebar-scroll-wrapper:hover::-webkit-scrollbar-thumb {
+  background: rgba(201,162,39,0.4);
+}
+
+/* ──────────────────────── ARABIC VERSE DECORATIVE STYLING ──────────────────────── */
+
+.arabic-verse-block {
+  position: relative;
+  padding: 1.75rem 2.5rem;
+  border: 1px solid rgba(201,162,39,0.25);
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 12px,
+      rgba(201,162,39,0.015) 12px,
+      rgba(201,162,39,0.015) 13px
+    ),
+    radial-gradient(ellipse at 50% 0%, rgba(201,162,39,0.04) 0%, transparent 60%);
+  background-color: rgba(13,17,23,0.5);
+}
+
+/* Corner ornaments for Arabic verse blocks */
+.arabic-verse-block::before,
+.arabic-verse-block::after {
+  content: '✦';
+  position: absolute;
+  color: var(--gold-primary);
+  opacity: 0.35;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.arabic-verse-block::before {
+  top: 8px;
+  left: 12px;
+}
+
+.arabic-verse-block::after {
+  top: 8px;
+  right: 12px;
+}
+
+/* Additional bottom corners via child selector trick */
+.arabic-verse-block .arabic-verse-corner-bl,
+.arabic-verse-block .arabic-verse-corner-br {
+  position: absolute;
+  bottom: 8px;
+  color: var(--gold-primary);
+  opacity: 0.35;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.arabic-verse-block .arabic-verse-corner-bl {
+  left: 12px;
+}
+
+.arabic-verse-block .arabic-verse-corner-br {
+  right: 12px;
+}
+
+/* Arabic text rendering improvements */
+.arabic-verse-block .arabic-text {
+  text-shadow: 0 0 20px rgba(212,175,55,0.15);
+ letter-spacing: 0.04em;
+}
+
+/* Light theme Arabic verse */
+.theme-light .arabic-verse-block {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 12px,
+      rgba(155,123,44,0.03) 12px,
+      rgba(155,123,44,0.03) 13px
+    ),
+    radial-gradient(ellipse at 50% 0%, rgba(155,123,44,0.05) 0%, transparent 60%);
+  background-color: rgba(253,248,240,0.7);
+}
+
+.theme-light .arabic-verse-block::before,
+.theme-light .arabic-verse-block::after,
+.theme-light .arabic-verse-block .arabic-verse-corner-bl,
+.theme-light .arabic-verse-block .arabic-verse-corner-br {
+  opacity: 0.25;
+}
+
+/* ──────────────────────── MICRO-INTERACTIONS ──────────────────────── */
+
+/* Nav item ripple container */
+.nav-ripple-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(201,162,39,0.2);
+  pointer-events: none;
+  animation: rippleSpread 0.6s ease-out forwards;
+}
+
+/* Table header underline on hover */
+.th-hover-line {
+  position: relative;
+}
+
+.th-hover-line::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--gold-light);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.th-hover-line:hover::after {
+  transform: scaleX(1);
+}
+
+/* Table row hover lift */
+.styled-table-row {
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.styled-table-row:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* PhaseCard icon float-rotate on hover */
+.phase-card-icon:hover {
+  animation: floatRotate 3s ease-in-out infinite;
+}
+
+/* WritingArea typing cursor */
+.writing-area-wrapper:focus-within .writing-cursor {
+  animation: cursorBlink 1s step-end infinite;
+}
+
+.writing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: var(--gold-primary);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  opacity: 0;
+}
+
+/* Button active translateY */
+button:active:not(:disabled) {
+  transform: translateY(1px) !important;
+}
+
+/* ──────────────────────── TIMER VISUAL POLISH ──────────────────────── */
+
+/* Timer progress shimmer when running */
+.timer-progress-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255,255,255,0.15) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: progressShimmer 2s linear infinite;
+}
+
+/* Timer tabular numbers */
+.timer-display {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Timer orbit dot when running */
+.timer-orbit {
+  position: relative;
+  display: inline-block;
+}
+
+.timer-orbit-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  box-shadow: 0 0 8px rgba(201,162,39,0.6);
+  animation: orbitDot 8s linear infinite;
+  pointer-events: none;
+}
+
+/* ──────────────────────── PROGRESS RING ENHANCEMENTS ──────────────────────── */
+
+.progress-ring-pulse {
+  animation: progressPulse 0.5s ease-out;
+}
+
+.progress-ring-glow {
+  animation: progressGlow 1.5s ease-in-out 2;
+}
+
+/* ──────────────────────── MOBILE BOTTOM NAV BAR ──────────────────────── */
+
+.mobile-bottom-nav {
+  animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1) 0.3s both;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.mobile-bottom-nav-item {
+  transition: all 0.2s ease;
+}
+
+.mobile-bottom-nav-item.active {
+  color: var(--gold-primary);
+}
+
+.mobile-bottom-nav-item.active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 2px;
+  background: var(--gold-primary);
+  border-radius: 0 0 2px 2px;
+  box-shadow: 0 0 8px rgba(201,162,39,0.4);
+}
+
+/* Light theme mobile bottom nav */
+.theme-light .mobile-bottom-nav {
+  background: rgba(253,248,240,0.95) !important;
+  border-top-color: rgba(155,123,44,0.2) !important;
+}
+
 /* ──────────────────────── MOBILE IMPROVEMENTS ──────────────────────── */
 
 @media (max-width: 1023px) {
@@ -575,6 +938,11 @@ table tbody tr {
     padding-right: 1.25rem;
     padding-top: 2rem;
     padding-bottom: 2rem;
+  }
+
+  /* Add bottom padding for mobile bottom nav */
+  main {
+    padding-bottom: 80px;
   }
 }
 
@@ -662,5 +1030,72 @@ table tbody tr {
   input[type="date"] {
     border: 1px solid #444 !important;
     background: transparent !important;
+  }
+
+  /* Print header on each page */
+  @page {
+    @top-center {
+      content: "L'Alchimie du Miroir — Niveau 3";
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 9pt;
+      color: #8B949E;
+    }
+    @bottom-right {
+      content: counter(page);
+      font-family: 'Inter', sans-serif;
+      font-size: 9pt;
+      color: #8B949E;
+    }
+  }
+
+  /* Fallback print header via CSS counter (non-@page) */
+  body {
+    counter-reset: page;
+  }
+
+  .page-section {
+    counter-increment: page;
+  }
+
+  .page-section::before {
+    content: "L'Alchimie du Miroir — Niveau 3";
+    display: block;
+    text-align: center;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 9pt;
+    color: #666;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #333;
+    break-inside: avoid;
+  }
+
+  .page-section::after {
+    /* Override the gradient divider for print — add page number */
+    display: flex !important;
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    justify-content: flex-end;
+    padding-top: 8px;
+    margin-top: 12px;
+    border-top: 1px solid #333;
+    font-family: 'Inter', sans-serif;
+    font-size: 8pt;
+    color: #666;
+    content: none;
+  }
+
+  /* Print page numbers via body counter */
+  .print-page-number::after {
+    content: counter(page);
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    font-size: 9pt;
+    color: #666;
   }
 }
