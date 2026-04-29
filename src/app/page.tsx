@@ -5,7 +5,7 @@ import {
   BookOpen, Moon, AlertTriangle, List, Home as HomeIcon, ChevronLeft, ChevronRight,
   Sparkles, Heart, Waves, Star, Clock, Sun, Bookmark, BookmarkCheck, Timer, Hash,
   Search, BarChart3, Minus, ALargeSmall, Download, StickyNote, HelpCircle, Pencil,
-  Database, Check, Eye, EyeOff, X,
+  Database, Check, Eye, EyeOff, X, Flag, FlagOff,
 } from 'lucide-react';
 import {
   Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle,
@@ -39,8 +39,11 @@ import SessionTimer, { useSessionTimer } from '@/components/book/SessionTimer';
 import DataBackup from '@/components/book/DataBackup';
 import ProgressMessage from '@/components/book/ProgressMessage';
 import QuickPracticeLaunch from '@/components/book/QuickPracticeLaunch';
+import AmbientSoundToggle from '@/components/book/AmbientSoundToggle';
+import ThemePresets, { useThemePresets } from '@/components/book/ThemePresets';
 import { useFocusMode } from '@/hooks/useFocusMode';
 import { useReadingTime } from '@/hooks/useReadingTime';
+import { usePlaceMarkers } from '@/hooks/usePlaceMarkers';
 
 /* ─── Navigation sections config ─── */
 const navSections = [
@@ -157,6 +160,9 @@ function NavLinks({
   hasNote,
   isSectionCompleted,
   readingTimes,
+  getMarkersForSection,
+  getMarkerColor,
+  onToggleMarker,
 }: {
   activeSection: string;
   onNavigate: (id: string) => void;
@@ -169,6 +175,9 @@ function NavLinks({
   hasNote: (id: string) => boolean;
   isSectionCompleted: (id: string) => boolean;
   readingTimes: Record<string, number>;
+  getMarkersForSection: (sectionId: string) => { color: 'gold' | 'cyan' | 'indigo'; label: string }[];
+  getMarkerColor: (color: 'gold' | 'cyan' | 'indigo') => string;
+  onToggleMarker: (sectionId: string) => void;
 }) {
   const bookmarkedSections = navSections.filter(s => bookmarks.includes(s.id));
   const nonBookmarkedSections = navSections.filter(s => !bookmarks.includes(s.id));
@@ -201,8 +210,8 @@ function NavLinks({
                   }}
                   className={`nav-ripple-container flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 w-full ${
                     isActive
-                      ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
+                      ? 'nav-item-active text-[var(--gold-light)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)]'
                   }`}
                 >
                   {sidebarOpen && <span className="nav-section-number">{sectionIndex(section.id)}</span>}
@@ -230,6 +239,27 @@ function NavLinks({
                     {hasNote(section.id) && (
                       <span className="w-1.5 h-1.5 rounded-full bg-[var(--divine-cyan)] flex-shrink-0" title="Note" />
                     )}
+                    {getMarkersForSection(section.id).map((m) => (
+                      <span
+                        key={m.color}
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: getMarkerColor(m.color), boxShadow: `0 0 4px ${getMarkerColor(m.color)}` }}
+                        title={`Marqueur ${m.color}`}
+                      />
+                    ))}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleMarker(section.id);
+                      }}
+                      className="p-1 rounded transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.1)] opacity-0 group-hover:opacity-100"
+                      aria-label="Placer un marqueur"
+                      title="Marqueur de section"
+                    >
+                      {getMarkersForSection(section.id).length > 0
+                        ? <Flag className="size-3.5" style={{ color: getMarkerColor(getMarkersForSection(section.id)[0].color) }} />
+                        : <FlagOff className="size-3.5" />}
+                    </button>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -269,8 +299,8 @@ function NavLinks({
               }}
               className={`nav-ripple-container flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 w-full ${
                 isActive
-                  ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
+                  ? 'nav-item-active text-[var(--gold-light)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)]'
               }`}
             >
               {sidebarOpen && <span className="nav-section-number">{sectionIndex(section.id)}</span>}
@@ -298,6 +328,27 @@ function NavLinks({
                 {hasNote(section.id) && (
                   <span className="w-1.5 h-1.5 rounded-full bg-[var(--divine-cyan)] flex-shrink-0" title="Note" />
                 )}
+                {getMarkersForSection(section.id).map((m) => (
+                  <span
+                    key={m.color}
+                    className="w-2 h-2 rounded-full flex-shrink-0"
+                    style={{ backgroundColor: getMarkerColor(m.color), boxShadow: `0 0 4px ${getMarkerColor(m.color)}` }}
+                    title={`Marqueur ${m.color}`}
+                  />
+                ))}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleMarker(section.id);
+                  }}
+                  className="p-1 rounded transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.1)] opacity-0 group-hover:opacity-100"
+                  aria-label="Placer un marqueur"
+                  title="Marqueur de section"
+                >
+                  {getMarkersForSection(section.id).length > 0
+                    ? <Flag className="size-3.5" style={{ color: getMarkerColor(getMarkersForSection(section.id)[0].color) }} />
+                    : <FlagOff className="size-3.5" />}
+                </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
@@ -399,6 +450,11 @@ export default function Home() {
   const { notes, setNote, getNote, hasNote } = useNotes();
   const { completedSections, completionCount, markSectionCompleted, isSectionCompleted } = useSectionCompletion();
   const sessionTimer = useSessionTimer();
+  const { markers: placeMarkers, getMarkersForSection, hasMarkerForSection, canPlaceMarker, placeMarker, removeMarker, getMarkerColor, getAvailableColors } = usePlaceMarkers();
+  const { presetKey, currentPreset, allPresets, setThemePreset } = useThemePresets();
+  const [themePresetsOpen, setThemePresetsOpen] = useState(false);
+  const [markerDialogOpen, setMarkerDialogOpen] = useState(false);
+  const [markerSectionId, setMarkerSectionId] = useState('');
 
   // Defensive: ensure arrays are never undefined during SSR/prerender
   const visitedSections = progress?.visitedSections ?? [];
@@ -517,6 +573,12 @@ export default function Home() {
     setNoteDialogOpen(false);
   }, [noteSectionId, noteText, setNote]);
 
+  /* ─── Marker dialog helper ─── */
+  const openMarkerDialog = useCallback((sectionId: string) => {
+    setMarkerSectionId(sectionId);
+    setMarkerDialogOpen(true);
+  }, []);
+
   /* ─── Keyboard shortcuts ─── */
   const closeAllDialogs = useCallback(() => {
     setSearchOpen(false);
@@ -525,6 +587,8 @@ export default function Home() {
     setShortcutsOpen(false);
     setNoteDialogOpen(false);
     setBackupOpen(false);
+    setThemePresetsOpen(false);
+    setMarkerDialogOpen(false);
   }, []);
 
   useEffect(() => {
@@ -541,7 +605,7 @@ export default function Home() {
 
       // Escape closes any open dialog
       if (e.key === 'Escape') {
-        if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen || backupOpen) {
+        if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen || backupOpen || themePresetsOpen || markerDialogOpen) {
           closeAllDialogs();
           e.preventDefault();
           return;
@@ -550,7 +614,7 @@ export default function Home() {
 
       // Don't process other shortcuts when typing or in a dialog
       if (isTyping) return;
-      if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen || backupOpen) return;
+      if (searchOpen || statsOpen || exportOpen || shortcutsOpen || noteDialogOpen || backupOpen || themePresetsOpen || markerDialogOpen) return;
 
       // ? key opens shortcuts dialog
       if (e.key === '?') {
@@ -592,7 +656,7 @@ export default function Home() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [searchOpen, statsOpen, exportOpen, shortcutsOpen, noteDialogOpen, backupOpen, activeSection, scrollToSection, closeAllDialogs]);
+  }, [searchOpen, statsOpen, exportOpen, shortcutsOpen, noteDialogOpen, backupOpen, themePresetsOpen, markerDialogOpen, activeSection, scrollToSection, closeAllDialogs]);
 
   return (
     <div className={`min-h-screen flex flex-col${focusMode ? ' focus-active' : ''}`}>
@@ -646,6 +710,14 @@ export default function Home() {
               </button>
             )}
             <ThemeToggle isDark={isDark} toggle={toggleTheme} />
+            <ThemePresets
+              presetKey={presetKey}
+              currentPreset={currentPreset}
+              allPresets={allPresets}
+              setThemePreset={setThemePreset}
+              isOpen={themePresetsOpen}
+              onOpenChange={setThemePresetsOpen}
+            />
             {sidebarOpen && (
               <button
                 onClick={() => setShortcutsOpen(true)}
@@ -687,6 +759,9 @@ export default function Home() {
             hasNote={hasNote}
             isSectionCompleted={isSectionCompleted}
             readingTimes={readingTimes}
+            getMarkersForSection={getMarkersForSection}
+            getMarkerColor={getMarkerColor}
+            onToggleMarker={openMarkerDialog}
           />
         </div>
 
@@ -833,6 +908,9 @@ export default function Home() {
                     hasNote={hasNote}
                     isSectionCompleted={isSectionCompleted}
                     readingTimes={readingTimes}
+                    getMarkersForSection={getMarkersForSection}
+                    getMarkerColor={getMarkerColor}
+                    onToggleMarker={openMarkerDialog}
                   />
                 </div>
                 {/* Mobile footer progress */}
@@ -887,13 +965,43 @@ export default function Home() {
             </div>
           )}
           <div className="section-reveal" data-reveal-index="3"><Introduction /></div>
+          {/* ─── Part A Transition ─── */}
+          <div className="part-transition no-print">
+            <div className="part-transition-line" />
+            <span className="part-transition-dot" />
+            <div className="part-transition-diamond" />
+            <span className="part-transition-label">Partie A</span>
+            <div className="part-transition-diamond" />
+            <span className="part-transition-dot" />
+            <div className="part-transition-line" />
+          </div>
           <div className="section-reveal" data-reveal-index="4"><PartEA_PointNoir /></div>
           <div className="section-reveal" data-reveal-index="5"><PartEB_NomsDivins /></div>
           <div className="section-reveal" data-reveal-index="6"><PartEC_DhikrCoeur /></div>
           <div className="section-reveal" data-reveal-index="7"><PartED_EtatsSpirituels /></div>
+          {/* ─── Part B Transition ─── */}
+          <div className="part-transition no-print">
+            <div className="part-transition-line" />
+            <span className="part-transition-dot" />
+            <div className="part-transition-diamond" />
+            <span className="part-transition-label">Partie B</span>
+            <div className="part-transition-diamond" />
+            <span className="part-transition-dot" />
+            <div className="part-transition-line" />
+          </div>
           <div className="section-reveal" data-reveal-index="8"><PartCA_QiyamAlLayl /></div>
           <div className="section-reveal" data-reveal-index="9"><PartCB_SeanceNocturne /></div>
           <div className="section-reveal" data-reveal-index="10"><PartCC_Programme40Jours /></div>
+          {/* ─── Annexes Transition ─── */}
+          <div className="part-transition no-print">
+            <div className="part-transition-line" />
+            <span className="part-transition-dot" />
+            <div className="part-transition-diamond" />
+            <span className="part-transition-label">Annexes</span>
+            <div className="part-transition-diamond" />
+            <span className="part-transition-dot" />
+            <div className="part-transition-line" />
+          </div>
           <div className="section-reveal" data-reveal-index="11"><Annexes /></div>
           <div className="section-reveal" data-reveal-index="12"><BackCover /></div>
         </div>
@@ -1011,7 +1119,12 @@ export default function Home() {
         aria-label="Retour en haut"
       >
         <svg className="back-to-top-progress-ring" width="54" height="54" viewBox="0 0 54 54">
-          <circle cx="27" cy="27" r="25" />
+          <circle className="btt-track" cx="27" cy="27" r="25" />
+          <circle className="btt-progress-arc" cx="27" cy="27" r="25"
+            strokeDasharray="157.08"
+            strokeDashoffset="157.08"
+            transform="rotate(-90 27 27)"
+          />
         </svg>
         <ChevronLeft className="size-5 rotate-90 relative z-10" />
       </button>
@@ -1084,8 +1197,25 @@ export default function Home() {
         onOpenChange={setBackupOpen}
       />
 
+      {/* ─── Marker Edit Dialog ─── */}
+      <MarkerEditDialog
+        open={markerDialogOpen}
+        onOpenChange={setMarkerDialogOpen}
+        sectionId={markerSectionId}
+        sectionLabel={navSections.find(s => s.id === markerSectionId)?.label ?? ''}
+        canPlaceMarker={canPlaceMarker()}
+        availableColors={getAvailableColors(markerSectionId)}
+        currentMarkers={getMarkersForSection(markerSectionId)}
+        getMarkerColor={getMarkerColor}
+        onPlaceMarker={(color) => placeMarker(markerSectionId, color, '')}
+        onRemoveMarker={(color) => removeMarker(markerSectionId, color)}
+      />
+
       {/* ─── Session Timer Widget ─── */}
       <SessionTimer onSessionEnd={handleSessionEnd} />
+
+      {/* ─── Ambient Sound Toggle ─── */}
+      <AmbientSoundToggle />
     </div>
   );
 }
@@ -1194,6 +1324,123 @@ function NoteEditDialog({ open, onOpenChange, sectionId, sectionLabel, noteText,
   );
 }
 
+/* ─── Marker Edit Dialog ─── */
+function MarkerEditDialog({ open, onOpenChange, sectionLabel, canPlaceMarker, availableColors, currentMarkers, getMarkerColor, onPlaceMarker, onRemoveMarker }: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  sectionId: string;
+  sectionLabel: string;
+  canPlaceMarker: boolean;
+  availableColors: ('gold' | 'cyan' | 'indigo')[];
+  currentMarkers: { color: 'gold' | 'cyan' | 'indigo'; label: string }[];
+  getMarkerColor: (color: 'gold' | 'cyan' | 'indigo') => string;
+  onPlaceMarker: (color: 'gold' | 'cyan' | 'indigo') => void;
+  onRemoveMarker: (color: 'gold' | 'cyan' | 'indigo') => void;
+}) {
+  const COLOR_LABELS: Record<string, string> = {
+    gold: 'Or',
+    cyan: 'Cyan',
+    indigo: 'Indigo',
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        className="sm:max-w-[380px] p-0"
+        style={{
+          background: 'linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)',
+          border: '1px solid var(--border-subtle)',
+          borderRadius: '16px',
+        }}
+      >
+        <DialogHeader className="px-6 pt-6 pb-2">
+          <DialogTitle className="font-[family-name:var(--font-amiri)] text-lg text-[var(--gold-primary)] flex items-center gap-2">
+            <Flag className="size-5" />
+            Marqueurs — {sectionLabel}
+          </DialogTitle>
+          <DialogDescription className="font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)]">
+            Placez jusqu&apos;à 3 marqueurs colorés sur cette section
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="px-6 pb-6 space-y-4">
+          {/* Current markers */}
+          {currentMarkers.length > 0 && (
+            <div>
+              <p className="font-[family-name:var(--font-inter)] text-[11px] text-[var(--text-muted)] uppercase tracking-wider mb-2">
+                Marqueurs actifs
+              </p>
+              <div className="flex gap-2 flex-wrap">
+                {currentMarkers.map((m) => (
+                  <button
+                    key={m.color}
+                    onClick={() => onRemoveMarker(m.color)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-[family-name:var(--font-inter)] transition-all hover:scale-105 active:scale-95"
+                    style={{
+                      background: `${getMarkerColor(m.color)}20`,
+                      border: `1px solid ${getMarkerColor(m.color)}60`,
+                      color: getMarkerColor(m.color),
+                    }}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: getMarkerColor(m.color), boxShadow: `0 0 6px ${getMarkerColor(m.color)}` }}
+                    />
+                    {COLOR_LABELS[m.color] ?? m.color}
+                    <X className="size-3 opacity-60" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Available colors to place */}
+          {availableColors.length > 0 ? (
+            <div>
+              <p className="font-[family-name:var(--font-inter)] text-[11px] text-[var(--text-muted)] uppercase tracking-wider mb-2">
+                Ajouter un marqueur
+              </p>
+              <div className="flex gap-2 flex-wrap">
+                {availableColors.map((color) => (
+                  <button
+                    key={color}
+                    onClick={() => onPlaceMarker(color)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-[family-name:var(--font-inter)] transition-all hover:scale-105 active:scale-95"
+                    style={{
+                      background: 'rgba(201,162,39,0.06)',
+                      border: `1px solid var(--border-subtle)`,
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: getMarkerColor(color), boxShadow: `0 0 4px ${getMarkerColor(color)}` }}
+                    />
+                    {COLOR_LABELS[color] ?? color}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-3">
+              <p className="font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)] italic">
+                {currentMarkers.length >= 3
+                  ? 'Maximum de 3 marqueurs atteint'
+                  : 'Tous les marqueurs sont placés'}
+              </p>
+            </div>
+          )}
+
+          {/* Counter */}
+          <p className="font-[family-name:var(--font-inter)] text-[10px] text-[var(--text-muted)] text-center">
+            {currentMarkers.length}/3 marqueurs utilisés
+          </p>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /* Small component to handle scroll progress since we need to update on scroll */
 function ScrollProgressScript() {
   useEffect(() => {
@@ -1209,6 +1456,13 @@ function ScrollProgressScript() {
         } else {
           el.classList.remove('scroll-progress-complete');
         }
+      }
+      // Update back-to-top progress ring arc
+      const arc = document.querySelector('.btt-progress-arc') as SVGCircleElement | null;
+      if (arc) {
+        const circumference = 2 * Math.PI * 25; // r=25
+        const offset = circumference * (1 - scrolled / 100);
+        arc.style.strokeDashoffset = `${offset}`;
       }
     };
 

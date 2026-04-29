@@ -1,19 +1,13 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
+import { useLocalStorageState } from './useLocalStorageState';
 
 const THEME_KEY = 'alchimie-theme';
 
 export type Theme = 'dark' | 'light';
 
-function readTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark';
-  try {
-    const stored = localStorage.getItem(THEME_KEY);
-    if (stored === 'light' || stored === 'dark') return stored;
-  } catch { /* ignore */ }
-  return 'dark';
-}
+const DEFAULT_THEME: Theme = 'dark';
 
 function applyThemeToDOM(theme: Theme) {
   const root = document.documentElement;
@@ -22,23 +16,16 @@ function applyThemeToDOM(theme: Theme) {
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => readTheme());
+  const [theme, setTheme] = useLocalStorageState<Theme>(THEME_KEY, DEFAULT_THEME);
 
-  // Apply theme to DOM on mount
+  // Apply theme to DOM whenever it changes
   useEffect(() => {
     applyThemeToDOM(theme);
-  }, []);
+  }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    setTheme(prev => {
-      const next: Theme = prev === 'dark' ? 'light' : 'dark';
-      try {
-        localStorage.setItem(THEME_KEY, next);
-      } catch { /* ignore */ }
-      applyThemeToDOM(next);
-      return next;
-    });
-  }, []);
+    setTheme((prev: Theme) => (prev === 'dark' ? 'light' : 'dark'));
+  }, [setTheme]);
 
   return {
     theme,

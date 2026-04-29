@@ -3,6 +3,7 @@
 import MeditationTimer from './MeditationTimer';
 import DhikrCounter from './DhikrCounter';
 import CollapsibleSection from './CollapsibleSection';
+import BreathingExercise from './BreathingExercise';
 import { useState, useEffect, useRef } from 'react';
 import { AlertTriangle, BookOpen, Star, Heart, Moon, Sun, Shield, Eye, Sparkles, ChevronRight } from 'lucide-react';
 
@@ -1192,6 +1193,17 @@ export function PartCA_QiyamAlLayl() {
           </div>
         </div>
       </Callout>
+
+      {/* Breathing Exercise */}
+      <SubHeading title="Exercice de Respiration 4-7-8" />
+
+      <p className="font-[family-name:var(--font-cormorant)] text-[17px] text-[var(--text-secondary)] leading-relaxed mb-4">
+        La respiration rythmique prépare le corps et l&apos;esprit pour la prière nocturne.
+        Cette technique ancestrale — inspirer 4 secondes, retenir 7 secondes, expirer 8 secondes —
+        calme le système nerveux et ouvre le cœur à la présence divine.
+      </p>
+
+      <BreathingExercise />
 
       <OrnamentDivider />
     </PageSection>

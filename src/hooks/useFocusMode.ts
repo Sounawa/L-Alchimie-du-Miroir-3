@@ -1,41 +1,23 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useLocalStorageState } from './useLocalStorageState';
 
 const STORAGE_KEY = 'alchimie-focus-mode';
 
-function readFocusMode(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    return localStorage.getItem(STORAGE_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-function writeFocusMode(value: boolean): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, String(value));
-  } catch {
-    // Ignore write errors
-  }
-}
-
 export function useFocusMode() {
-  const [focusMode, setFocusMode] = useState(readFocusMode);
+  const [focusMode, setFocusModeRaw] = useLocalStorageState<boolean>(STORAGE_KEY, false);
 
   const toggleFocusMode = useCallback(() => {
-    setFocusMode(prev => {
-      const next = !prev;
-      writeFocusMode(next);
-      return next;
-    });
-  }, []);
+    setFocusModeRaw((prev) => !prev);
+  }, [setFocusModeRaw]);
 
   const exitFocusMode = useCallback(() => {
-    setFocusMode(false);
-    writeFocusMode(false);
-  }, []);
+    setFocusModeRaw(false);
+  }, [setFocusModeRaw]);
+
+  // Sync theme class to DOM whenever focusMode changes
+  // (handled in page.tsx via className)
 
   return { focusMode, toggleFocusMode, exitFocusMode };
 }

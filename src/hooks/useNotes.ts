@@ -1,55 +1,42 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useLocalStorageState } from './useLocalStorageState';
 
 const NOTES_KEY = 'alchimie-section-notes';
-
-function readNotes(): Record<string, string> {
-  if (typeof window === 'undefined') return {};
-  try {
-    const stored = localStorage.getItem(NOTES_KEY);
-    if (stored) return JSON.parse(stored) as Record<string, string>;
-  } catch { /* ignore */ }
-  return {};
-}
-
-function writeNotes(data: Record<string, string>) {
-  try {
-    localStorage.setItem(NOTES_KEY, JSON.stringify(data));
-  } catch { /* ignore */ }
-}
+const EMPTY_NOTES: Record<string, string> = {};
 
 export function useNotes() {
-  const [notes, setNotes] = useState<Record<string, string>>(() => readNotes());
+  const [notes, setNotes] = useLocalStorageState<Record<string, string>>(NOTES_KEY, EMPTY_NOTES);
 
-  const setNote = useCallback((sectionId: string, text: string) => {
-    setNotes(prev => {
-      const updated = { ...prev };
-      if (text.trim()) {
-        updated[sectionId] = text;
-      } else {
-        delete updated[sectionId];
-      }
-      writeNotes(updated);
-      return updated;
-    });
-  }, []);
+  const setNote = useCallback(
+    (sectionId: string, text: string) => {
+      setNotes((prev) => {
+        const updated = { ...prev };
+        if (text.trim()) {
+          updated[sectionId] = text;
+        } else {
+          delete updated[sectionId];
+        }
+        return updated;
+      });
+    },
+    [setNotes],
+  );
 
   const getNote = useCallback(
     (sectionId: string) => notes[sectionId] ?? '',
-    [notes]
+    [notes],
   );
 
   const hasNote = useCallback(
     (sectionId: string) => !!notes[sectionId]?.trim(),
-    [notes]
+    [notes],
   );
 
   const clearAllNotes = useCallback(() => {
-    const empty: Record<string, string> = {};
-    writeNotes(empty);
-    setNotes(empty);
-  }, []);
+    setNotes({});
+  }, [setNotes]);
 
   return {
     notes,

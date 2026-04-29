@@ -1,39 +1,30 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useLocalStorageState } from './useLocalStorageState';
 
 const COMPLETION_KEY = 'alchimie-completed-sections';
-
-function readCompletedSections(): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const stored = localStorage.getItem(COMPLETION_KEY);
-    if (stored) return JSON.parse(stored) as string[];
-  } catch { /* ignore */ }
-  return [];
-}
-
-function writeCompletedSections(data: string[]) {
-  try {
-    localStorage.setItem(COMPLETION_KEY, JSON.stringify(data));
-  } catch { /* ignore */ }
-}
+const EMPTY_COMPLETED: string[] = [];
 
 export function useSectionCompletion() {
-  const [completedSections, setCompletedSections] = useState<string[]>(() => readCompletedSections());
+  const [completedSections, setCompletedSections] = useLocalStorageState<string[]>(
+    COMPLETION_KEY,
+    EMPTY_COMPLETED,
+  );
 
-  const markSectionCompleted = useCallback((sectionId: string) => {
-    setCompletedSections(prev => {
-      if (prev.includes(sectionId)) return prev;
-      const updated = [...prev, sectionId];
-      writeCompletedSections(updated);
-      return updated;
-    });
-  }, []);
+  const markSectionCompleted = useCallback(
+    (sectionId: string) => {
+      setCompletedSections((prev) => {
+        if (prev.includes(sectionId)) return prev;
+        return [...prev, sectionId];
+      });
+    },
+    [setCompletedSections],
+  );
 
   const isSectionCompleted = useCallback(
     (sectionId: string) => completedSections.includes(sectionId),
-    [completedSections]
+    [completedSections],
   );
 
   const completionCount = completedSections.length;

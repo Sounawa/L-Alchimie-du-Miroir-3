@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useCallback } from 'react';
+import { useLocalStorageState } from './useLocalStorageState';
 
 const FONT_SIZE_KEY = 'alchimie-font-size';
 
@@ -20,51 +21,37 @@ export const fontSizeOptions: FontSizeOption[] = [
 
 const DEFAULT_SIZE = fontSizeOptions[1]; // "normal" 17px
 
-function readFontSize(): FontSizeOption {
-  if (typeof window === 'undefined') return DEFAULT_SIZE;
-  try {
-    const stored = localStorage.getItem(FONT_SIZE_KEY);
-    if (stored) {
-      const found = fontSizeOptions.find(o => o.id === stored);
-      if (found) return found;
-    }
-  } catch { /* ignore */ }
-  return DEFAULT_SIZE;
+function idToOption(id: string): FontSizeOption {
+  const found = fontSizeOptions.find((o) => o.id === id);
+  return found ?? DEFAULT_SIZE;
 }
 
 export function useFontSize() {
-  const [fontSize, setFontSize] = useState<FontSizeOption>(() => readFontSize());
+  const [fontId, setFontId] = useLocalStorageState<string>(FONT_SIZE_KEY, DEFAULT_SIZE.id);
+  const fontSize = idToOption(fontId);
 
-  const setFontSizeById = useCallback((id: string) => {
-    const option = fontSizeOptions.find(o => o.id === id);
-    if (!option) return;
-    setFontSize(option);
-    try {
-      localStorage.setItem(FONT_SIZE_KEY, option.id);
-    } catch { /* ignore */ }
-  }, []);
+  const setFontSizeById = useCallback(
+    (id: string) => {
+      if (fontSizeOptions.find((o) => o.id === id)) {
+        setFontId(id);
+      }
+    },
+    [setFontId],
+  );
 
   const increaseFontSize = useCallback(() => {
-    const currentIdx = fontSizeOptions.findIndex(o => o.id === fontSize.id);
+    const currentIdx = fontSizeOptions.findIndex((o) => o.id === fontId);
     if (currentIdx < fontSizeOptions.length - 1) {
-      const next = fontSizeOptions[currentIdx + 1];
-      setFontSize(next);
-      try {
-        localStorage.setItem(FONT_SIZE_KEY, next.id);
-      } catch { /* ignore */ }
+      setFontId(fontSizeOptions[currentIdx + 1].id);
     }
-  }, [fontSize]);
+  }, [fontId, setFontId]);
 
   const decreaseFontSize = useCallback(() => {
-    const currentIdx = fontSizeOptions.findIndex(o => o.id === fontSize.id);
+    const currentIdx = fontSizeOptions.findIndex((o) => o.id === fontId);
     if (currentIdx > 0) {
-      const prev = fontSizeOptions[currentIdx - 1];
-      setFontSize(prev);
-      try {
-        localStorage.setItem(FONT_SIZE_KEY, prev.id);
-      } catch { /* ignore */ }
+      setFontId(fontSizeOptions[currentIdx - 1].id);
     }
-  }, [fontSize]);
+  }, [fontId, setFontId]);
 
   return {
     fontSize,

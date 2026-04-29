@@ -658,6 +658,16 @@ table tbody tr {
   to { transform: rotate(360deg); }
 }
 
+/* Ambient sound toggle pulse animation */
+@keyframes ambientPulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(0, 212, 255, 0.15), 0 0 0 1px rgba(0, 212, 255, 0.1); }
+  50% { box-shadow: 0 4px 30px rgba(0, 212, 255, 0.25), 0 0 0 1px rgba(0, 212, 255, 0.2); }
+}
+
+.ambient-pulse {
+  animation: ambientPulse 2s ease-in-out infinite;
+}
+
 /* ──────────────────────── SIDEBAR SCROLLBAR (hide-default, show-on-hover) ──────────────────────── */
 
 .sidebar-scroll {
@@ -2947,6 +2957,644 @@ main,
   main {
     padding-bottom: 80px;
   }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ROUND 6 STYLING IMPROVEMENTS
+   ═══════════════════════════════════════════════════════════ */
+
+/* ──────────────────────── 1. ENHANCED BACK-TO-TOP PROGRESS RING ──────────────────────── */
+
+/* Progress ring stroke animation */
+@keyframes bttRingStroke {
+  from { stroke-dashoffset: var(--btt-circumference); }
+  to { stroke-dashoffset: var(--btt-offset); }
+}
+
+.back-to-top-progress-ring circle.btt-progress-arc {
+  fill: none;
+  stroke: var(--gold-primary);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.3s ease, stroke 0.3s ease;
+  filter: drop-shadow(0 0 3px rgba(201, 162, 39, 0.4));
+}
+
+/* Gold pulse glow on hover for back-to-top */
+@keyframes bttGoldPulse {
+  0%, 100% { box-shadow: 0 4px 20px rgba(201,162,39,0.3), 0 0 30px rgba(201,162,39,0.1); }
+  50% { box-shadow: 0 6px 30px rgba(201,162,39,0.55), 0 0 50px rgba(201,162,39,0.2), 0 0 80px rgba(201,162,39,0.08); }
+}
+
+.back-to-top-btn:hover {
+  animation: bttGoldPulse 1.8s ease-in-out infinite !important;
+}
+
+/* Track (background) ring */
+.back-to-top-progress-ring circle.btt-track {
+  fill: none;
+  stroke: rgba(201, 162, 39, 0.12);
+  stroke-width: 2.5;
+}
+
+.theme-light .back-to-top-progress-ring circle.btt-progress-arc {
+  stroke: var(--gold-primary);
+  filter: drop-shadow(0 0 3px rgba(155, 123, 44, 0.35));
+}
+
+.theme-light .back-to-top-progress-ring circle.btt-track {
+  stroke: rgba(155, 123, 44, 0.12);
+}
+
+.theme-light .back-to-top-btn:hover {
+  animation: bttGoldPulseLight 1.8s ease-in-out infinite !important;
+}
+
+@keyframes bttGoldPulseLight {
+  0%, 100% { box-shadow: 0 4px 20px rgba(155,123,44,0.25), 0 0 25px rgba(155,123,44,0.08); }
+  50% { box-shadow: 0 6px 30px rgba(155,123,44,0.45), 0 0 40px rgba(155,123,44,0.15); }
+}
+
+/* ──────────────────────── 2. ORNAMENTAL SECTION TRANSITIONS ──────────────────────── */
+
+/* CSS-only Islamic geometric pattern transition between major parts */
+.part-transition {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  overflow: hidden;
+}
+
+/* 8-pointed star via CSS pseudo-elements + rotated squares */
+.part-transition::before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: 1.5px solid var(--gold-primary);
+  opacity: 0.3;
+  transform: rotate(45deg);
+  animation: transitionStarSpin 20s linear infinite;
+}
+
+/* Second rotated square to create 8-pointed star */
+.part-transition::after {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: 1.5px solid var(--gold-primary);
+  opacity: 0.3;
+  transform: rotate(0deg);
+  animation: transitionStarSpin 20s linear infinite reverse;
+}
+
+@keyframes transitionStarSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Center diamond ornament */
+.part-transition-diamond {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+}
+
+.part-transition-diamond::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--gold-primary);
+  transform: rotate(45deg);
+  opacity: 0.4;
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.3);
+  animation: transitionDiamondPulse 3s ease-in-out infinite;
+}
+
+@keyframes transitionDiamondPulse {
+  0%, 100% { opacity: 0.3; box-shadow: 0 0 8px rgba(201, 162, 39, 0.2); }
+  50% { opacity: 0.55; box-shadow: 0 0 16px rgba(201, 162, 39, 0.4); }
+}
+
+/* Flanking ornamental lines */
+.part-transition-line {
+  flex: 1;
+  height: 1px;
+  max-width: 180px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--border-subtle) 15%,
+    var(--border-glow) 40%,
+    var(--gold-primary) 50%,
+    var(--border-glow) 60%,
+    var(--border-subtle) 85%,
+    transparent
+  );
+  opacity: 0.6;
+}
+
+/* Decorative dots along the transition lines */
+.part-transition-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--gold-primary);
+  opacity: 0.25;
+  flex-shrink: 0;
+}
+
+/* Part label text */
+.part-transition-label {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+  opacity: 0.4;
+  margin: 0 0.5rem;
+}
+
+/* Geometric border lines — small perpendicular marks */
+.part-transition-geometric {
+  position: relative;
+}
+
+.part-transition-geometric::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent 5%,
+    rgba(201, 162, 39, 0.06) 20%,
+    rgba(201, 162, 39, 0.1) 50%,
+    rgba(201, 162, 39, 0.06) 80%,
+    transparent 95%
+  );
+}
+
+/* Light theme transitions */
+.theme-light .part-transition::before,
+.theme-light .part-transition::after {
+  border-color: var(--gold-primary);
+  opacity: 0.2;
+}
+
+.theme-light .part-transition-diamond::before {
+  opacity: 0.35;
+}
+
+.theme-light .part-transition-dot {
+  opacity: 0.2;
+}
+
+/* ──────────────────────── 3. TYPOGRAPHIC REFINEMENTS ──────────────────────── */
+
+/* Text-indent for first paragraph after each heading */
+.page-section h2 + p,
+.page-section h3 + p {
+  text-indent: 2em;
+}
+
+/* Also indent first p after section-header-decorative */
+.section-header-decorative + p,
+.section-header-decorative + div > p:first-child {
+  text-indent: 2em;
+}
+
+/* Orphan/widow control */
+.page-section h1,
+.page-section h2,
+.page-section h3 {
+  text-wrap: balance;
+}
+
+.page-section p,
+.quote-block p,
+.callout p {
+  text-wrap: pretty;
+}
+
+/* Subtle letter-spacing improvement for body text */
+.page-section p {
+  letter-spacing: 0.003em;
+}
+
+/* Subtle letter-spacing for longer text blocks */
+.page-section li {
+  letter-spacing: 0.002em;
+}
+
+/* Better line-height for readability */
+.page-section p {
+  hanging-punctuation: first;
+}
+
+/* ──────────────────────── 4. SIDEBAR ACTIVE SECTION GRADIENT SLIDE-IN ──────────────────────── */
+
+/* Animated gradient background that slides in from left on active nav item */
+.nav-item-active {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(201,162,39,0.15) 0%, rgba(201,162,39,0.04) 100%) !important;
+}
+
+/* Animated gradient overlay — slides in from left */
+.nav-item-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(201, 162, 39, 0.08) 0%,
+    rgba(201, 162, 39, 0.03) 60%,
+    transparent 100%
+  );
+  border-radius: inherit;
+  animation: navActiveSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes navActiveSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Ensure nav text stays above the gradient */
+.nav-item-active > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Active nav left border glow enhancement */
+.nav-item-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(to bottom, var(--gold-dark), var(--gold-primary), var(--gold-light));
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.5);
+  animation: navBorderGlow 2s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes navBorderGlow {
+  0%, 100% { box-shadow: 0 0 8px rgba(201, 162, 39, 0.4); }
+  50% { box-shadow: 0 0 14px rgba(201, 162, 39, 0.6), 0 0 24px rgba(201, 162, 39, 0.15); }
+}
+
+/* Light theme sidebar active */
+.theme-light .nav-item-active {
+  background: linear-gradient(90deg, rgba(155,123,44,0.12) 0%, rgba(155,123,44,0.03) 100%) !important;
+}
+
+.theme-light .nav-item-active::after {
+  background: linear-gradient(
+    90deg,
+    rgba(155, 123, 44, 0.06) 0%,
+    rgba(155, 123, 44, 0.02) 60%,
+    transparent 100%
+  );
+}
+
+.theme-light .nav-item-active::before {
+  box-shadow: 0 0 8px rgba(155, 123, 44, 0.35);
+}
+
+.theme-light .nav-item-active::before {
+  animation: navBorderGlowLight 2s ease-in-out infinite;
+}
+
+@keyframes navBorderGlowLight {
+  0%, 100% { box-shadow: 0 0 6px rgba(155, 123, 44, 0.3); }
+  50% { box-shadow: 0 0 10px rgba(155, 123, 44, 0.45); }
+}
+
+/* ──────────────────────── 5. CUSTOM CSS TOOLTIPS FOR NAV ITEMS ──────────────────────── */
+
+/* Base tooltip styles — activated via data-tooltip attribute */
+[data-tooltip] {
+  position: relative;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 4px 10px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-glow);
+  border-radius: 6px;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.5),
+    0 0 8px rgba(201, 162, 39, 0.06);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 100;
+}
+
+/* Gold accent left edge on tooltip */
+[data-tooltip]::before {
+  content: '';
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  width: 3px;
+  height: 100%;
+  max-height: 24px;
+  background: var(--gold-primary);
+  border-radius: 6px 0 0 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 101;
+}
+
+[data-tooltip]:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+[data-tooltip]:hover::before {
+  opacity: 0.8;
+  transform: translateY(-50%) translateX(0);
+}
+
+/* Light theme custom tooltips */
+.theme-light [data-tooltip]::after {
+  background: var(--bg-card);
+  border-color: rgba(155, 123, 44, 0.2);
+  box-shadow:
+    0 4px 16px rgba(44, 24, 16, 0.1),
+    0 0 6px rgba(155, 123, 44, 0.04);
+}
+
+.theme-light [data-tooltip]::before {
+  opacity: 0;
+}
+
+.theme-light [data-tooltip]:hover::before {
+  opacity: 0.6;
+}
+
+/* Hide native browser title tooltips by removing title attr display */
+[data-tooltip][title] {
+  /* We set data-tooltip via JS and clear title to avoid duplicates */
+}
+
+/* ──────────────────────── 6. PRINT STYLE IMPROVEMENTS ──────────────────────── */
+
+/* Additional print styles appended to existing print block */
+@media print {
+  /* Page break hints for major sections */
+  #point-noir {
+    break-before: auto;
+  }
+
+  #qiyam-al-layl {
+    break-before: page;
+  }
+
+  #annexes {
+    break-before: page;
+  }
+
+  #introduction {
+    break-after: auto;
+  }
+
+  #etats-spirituels {
+    break-after: auto;
+  }
+
+  /* Ensure background colors print */
+  .phase-card,
+  .exercise-box,
+  .callout,
+  .quote-block,
+  .arabic-verse-block {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  /* Print header with app title on each page via fixed header */
+  .print-header-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding: 6px 2rem;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 8pt;
+    color: #999;
+    text-align: center;
+    border-bottom: 1px solid #333;
+    background: #111 !important;
+    z-index: 9999;
+  }
+
+  /* Offset content below fixed print header */
+  .page-section {
+    padding-top: 2.5rem !important;
+  }
+
+  /* Decorative part transitions print cleanly */
+  .part-transition {
+    padding: 1.5rem 0 !important;
+  }
+
+  .part-transition::before,
+  .part-transition::after {
+    animation: none !important;
+    opacity: 0.2 !important;
+  }
+
+  .part-transition-diamond::before {
+    animation: none !important;
+    opacity: 0.3 !important;
+  }
+
+  /* Gold accent line under print header */
+  .print-header-fixed::after {
+    content: '';
+    display: block;
+    position: absolute;
+    bottom: 0;
+    left: 20%;
+    right: 20%;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(201, 162, 39, 0.3),
+      transparent
+    );
+  }
+}
+
+/* ──────────────────────── 7. MOBILE RESPONSIVE POLISH ──────────────────────── */
+
+/* Better touch targets for all interactive sidebar items in mobile sheet */
+@media (max-width: 1023px) {
+  /* Min 44px touch targets for mobile sheet nav items */
+  .nav-ripple-container {
+    min-height: 44px !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+  }
+
+  /* Min touch target for sidebar buttons (bookmark, etc) */
+  [data-radix-popper-content-wrapper] button,
+  .p-1.rounded {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Smoother transition for Sheet open/close */
+  [data-radix-popper-content-wrapper] {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+}
+
+/* Haptic-like visual feedback (scale bounce) on mobile button taps */
+@keyframes tapBounce {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.93); }
+  70% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 1023px) {
+  button:active:not(:disabled) {
+    animation: tapBounce 0.3s ease-out !important;
+  }
+
+  a:active {
+    animation: tapBounce 0.3s ease-out !important;
+  }
+
+  /* Gentle press feedback for nav items */
+  .nav-ripple-container:active {
+    animation: tapBounce 0.25s ease-out !important;
+  }
+}
+
+/* Sheet content slide-in enhancement */
+[data-state="open"][data-side="left"] {
+  box-shadow: 10px 0 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* ──────────────────────── 8. READING PROGRESS INDICATOR GLOW ──────────────────────── */
+
+/* Continuous subtle glow on the scroll progress bar */
+#scroll-progress {
+  box-shadow: 0 0 4px rgba(201, 162, 39, 0.2), 0 0 8px rgba(201, 162, 39, 0.08);
+  transition: width 0.15s ease, box-shadow 0.4s ease, height 0.3s ease;
+}
+
+/* Enhanced glow when scrolling normally */
+#scroll-progress:not(.scroll-progress-complete) {
+  animation: scrollProgressSubtleGlow 3s ease-in-out infinite;
+}
+
+@keyframes scrollProgressSubtleGlow {
+  0%, 100% { box-shadow: 0 0 4px rgba(201, 162, 39, 0.15); }
+  50% { box-shadow: 0 0 8px rgba(201, 162, 39, 0.3), 0 0 16px rgba(201, 162, 39, 0.08); }
+}
+
+/* Stronger pulsing glow at 100% */
+@keyframes scrollProgressCompleteGlow {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(201, 162, 39, 0.4), 0 0 12px rgba(201, 162, 39, 0.15);
+    filter: brightness(1.1);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(201, 162, 39, 0.6), 0 0 24px rgba(201, 162, 39, 0.25), 0 0 36px rgba(212, 175, 55, 0.1);
+    filter: brightness(1.4);
+  }
+}
+
+#scroll-progress.scroll-progress-complete {
+  animation: scrollShimmer 2s linear infinite, scrollProgressCompleteGlow 1.5s ease-in-out infinite !important;
+  height: 3px !important;
+  filter: brightness(1.2);
+}
+
+/* Light theme scroll progress */
+.theme-light #scroll-progress {
+  box-shadow: 0 0 4px rgba(155, 123, 44, 0.15);
+}
+
+.theme-light #scroll-progress:not(.scroll-progress-complete) {
+  animation: scrollProgressSubtleGlowLight 3s ease-in-out infinite;
+}
+
+@keyframes scrollProgressSubtleGlowLight {
+  0%, 100% { box-shadow: 0 0 4px rgba(155, 123, 44, 0.1); }
+  50% { box-shadow: 0 0 8px rgba(155, 123, 44, 0.2); }
+}
+
+/* ──────────────────────── EXTRA POLISH ──────────────────────── */
+
+/* Smooth focus-visible for nav items */
+.nav-ripple-container:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
+/* Better focus for sidebar footer buttons */
+aside button:focus-visible {
+  outline: 2px solid var(--gold-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Subtle hover effect on bookmark/nav status dots */
+.group:hover .w-1\.5.h-1\.5 {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.group:hover .w-1\.5.h-1\.5.rounded-full {
+  transform: scale(1.3);
 }
 
 /* ──────────────────────── FOCUS MODE STYLES ──────────────────────── */

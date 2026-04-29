@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Sparkles, RefreshCw, BookOpen, Share2 } from 'lucide-react';
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
+import { RefreshCw, BookOpen, Share2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 interface Verse {
@@ -105,9 +105,23 @@ function getDayOfYear(): number {
   return Math.floor(diff / (1000 * 60 * 60 * 24));
 }
 
+// No-op subscribe for useSyncExternalStore (no external subscription needed)
+const noopSubscribe = () => () => {};
+
 export default function DailyInspiration() {
-  const [currentIndex, setCurrentIndex] = useState(() => getDayOfYear() % verses.length);
+  // SSR-safe: server returns 0, client returns day-based index
+  const dailyIndex = useSyncExternalStore(
+    noopSubscribe,
+    () => getDayOfYear() % verses.length,
+    () => 0,
+  );
+  const [currentIndex, setCurrentIndex] = useState(dailyIndex);
   const [isAnimating, setIsAnimating] = useState(false);
+
+  // Sync to daily verse after mount (client-only)
+  useEffect(() => {
+    setCurrentIndex(dailyIndex);
+  }, [dailyIndex]);
 
   const verse = verses[currentIndex];
 

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useLocalStorageState } from './useLocalStorageState';
 
 const STATS_KEY = 'alchimie-practice-stats';
 const MAX_DAYS = 365;
@@ -18,26 +19,11 @@ export interface PracticeStats {
   totalMeditationMinutes: number;
 }
 
+const emptyStats: PracticeStats = { days: [], totalDhikrCount: 0, totalMeditationMinutes: 0 };
+
 function getToday(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function readStats(): PracticeStats {
-  if (typeof window === 'undefined') {
-    return { days: [], totalDhikrCount: 0, totalMeditationMinutes: 0 };
-  }
-  try {
-    const stored = localStorage.getItem(STATS_KEY);
-    if (stored) return JSON.parse(stored) as PracticeStats;
-  } catch { /* ignore */ }
-  return { days: [], totalDhikrCount: 0, totalMeditationMinutes: 0 };
-}
-
-function writeStats(data: PracticeStats) {
-  try {
-    localStorage.setItem(STATS_KEY, JSON.stringify(data));
-  } catch { /* ignore */ }
 }
 
 function calculateStreaks(days: DayRecord[]): { current: number; longest: number; lastDate: string | null } {
@@ -86,33 +72,14 @@ function calculateStreaks(days: DayRecord[]): { current: number; longest: number
   }
   longest = Math.max(longest, streak);
 
-  // If no current streak, longest should still be correct
-  if (!isCurrent) {
-    // Re-calculate longest from all dates
-    longest = 0;
-    streak = 1;
-    for (let i = 1; i < sortedDates.length; i++) {
-      const prev = new Date(sortedDates[i - 1]);
-      prev.setDate(prev.getDate() - 1);
-      const expected = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}`;
-      if (sortedDates[i] === expected) {
-        streak++;
-      } else {
-        longest = Math.max(longest, streak);
-        streak = 1;
-      }
-    }
-    longest = Math.max(longest, streak);
-  }
-
   return { current, longest, lastDate: sortedDates[0] };
 }
 
 export function usePracticeStats() {
-  const [stats, setStats] = useState<PracticeStats>(() => readStats());
+  const [stats, setStats] = useLocalStorageState<PracticeStats>(STATS_KEY, emptyStats);
 
   const updateDayRecord = useCallback((update: Partial<Omit<DayRecord, 'date'>>) => {
-    setStats(prev => {
+    setStats((prev) => {
       const today = getToday();
       let days = [...prev.days];
       const existingIdx = days.findIndex(d => d.date === today);
@@ -148,10 +115,9 @@ export function usePracticeStats() {
         totalMeditationMinutes: (prev.totalMeditationMinutes || 0) + (update.meditationMinutes || 0),
       };
 
-      writeStats(updated);
       return updated;
     });
-  }, []);
+  }, [setStats]);
 
   const addSectionVisit = useCallback((sectionId: string) => {
     updateDayRecord({ sectionsVisited: [sectionId] });
@@ -168,15 +134,16 @@ export function usePracticeStats() {
   }, [updateDayRecord]);
 
   const resetStats = useCallback(() => {
-    const empty: PracticeStats = { days: [], totalDhikrCount: 0, totalMeditationMinutes: 0 };
-    writeStats(empty);
-    setStats(empty);
-  }, []);
+    setStats(emptyStats);
+  }, [setStats]);
 
-  const streaks = calculateStreaks(stats.days);
+  const streaks = useMemo(() => calculateStreaks(stats.days), [stats.days]);
 
   // Total unique sections visited across all days
-  const allVisitedSections = [...new Set(stats.days.flatMap(d => d.sectionsVisited))];
+  const allVisitedSections = useMemo(
+    () => [...new Set(stats.days.flatMap(d => d.sectionsVisited))],
+    [stats.days],
+  );
 
   // Days practiced
   const totalDaysPracticed = stats.days.length;
