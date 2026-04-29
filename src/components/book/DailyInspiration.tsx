@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Sparkles, RefreshCw, BookOpen } from 'lucide-react';
+import { Sparkles, RefreshCw, BookOpen, Share2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 interface Verse {
   arabic?: string;
@@ -110,6 +111,29 @@ export default function DailyInspiration() {
 
   const verse = verses[currentIndex];
 
+  const { toast } = useToast();
+
+  const shareQuote = useCallback(() => {
+    const parts = [];
+    if (verse.arabic) parts.push(verse.arabic);
+    parts.push(`« ${verse.french} »`);
+    parts.push(`— ${verse.source}`);
+    const text = parts.join('\n');
+    navigator.clipboard.writeText(text).then(() => {
+      toast({
+        title: 'Citation copiée !',
+        description: 'La citation a été copiée dans le presse-papiers.',
+      });
+    }).catch(() => {
+      // Fallback for clipboard API failure
+      toast({
+        title: 'Erreur',
+        description: 'Impossible de copier la citation.',
+        variant: 'destructive',
+      });
+    });
+  }, [verse, toast]);
+
   const refresh = useCallback(() => {
     setIsAnimating(true);
     setTimeout(() => {
@@ -146,20 +170,30 @@ export default function DailyInspiration() {
                 Inspiration du jour
               </span>
             </div>
-            <button
-              onClick={refresh}
-              className="p-1.5 rounded-lg transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
-              aria-label="Voir une autre citation"
-              title="Autre citation"
-            >
-              <RefreshCw className="size-3.5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={shareQuote}
+                className="p-1.5 rounded-lg transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                aria-label="Copier la citation"
+                title="Copier"
+              >
+                <Share2 className="size-3.5" />
+              </button>
+              <button
+                onClick={refresh}
+                className="daily-refresh-btn p-1.5 rounded-lg text-[var(--text-muted)]"
+                aria-label="Voir une autre citation"
+                title="Autre citation"
+              >
+                <RefreshCw className="size-3.5" />
+              </button>
+            </div>
           </div>
 
           {/* Arabic verse */}
           {verse.arabic && (
             <p
-              className="arabic font-[family-name:var(--font-naskh)] rtl text-center text-[22px] md:text-[26px] text-[var(--gold-light)] mb-3 leading-[1.9]"
+              className="arabic font-[family-name:var(--font-naskh)] rtl text-center text-[22px] md:text-[26px] text-[var(--gold-light)] mb-3 leading-[1.9] daily-inspiration-arabic"
               dir="rtl"
               style={{ textShadow: '0 0 20px rgba(212,175,55,0.1)' }}
             >

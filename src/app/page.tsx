@@ -5,7 +5,7 @@ import {
   BookOpen, Moon, AlertTriangle, List, Home as HomeIcon, ChevronLeft, ChevronRight,
   Sparkles, Heart, Waves, Star, Clock, Sun, Bookmark, BookmarkCheck, Timer, Hash,
   Search, BarChart3, Minus, ALargeSmall, Download, StickyNote, HelpCircle, Pencil,
-  Database, Check,
+  Database, Check, Eye, EyeOff, X,
 } from 'lucide-react';
 import {
   Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle,
@@ -38,6 +38,9 @@ import KeyboardShortcutsDialog from '@/components/book/KeyboardShortcutsDialog';
 import SessionTimer, { useSessionTimer } from '@/components/book/SessionTimer';
 import DataBackup from '@/components/book/DataBackup';
 import ProgressMessage from '@/components/book/ProgressMessage';
+import QuickPracticeLaunch from '@/components/book/QuickPracticeLaunch';
+import { useFocusMode } from '@/hooks/useFocusMode';
+import { useReadingTime } from '@/hooks/useReadingTime';
 
 /* ─── Navigation sections config ─── */
 const navSections = [
@@ -153,6 +156,7 @@ function NavLinks({
   sidebarOpen,
   hasNote,
   isSectionCompleted,
+  readingTimes,
 }: {
   activeSection: string;
   onNavigate: (id: string) => void;
@@ -164,9 +168,16 @@ function NavLinks({
   sidebarOpen: boolean;
   hasNote: (id: string) => boolean;
   isSectionCompleted: (id: string) => boolean;
+  readingTimes: Record<string, number>;
 }) {
   const bookmarkedSections = navSections.filter(s => bookmarks.includes(s.id));
   const nonBookmarkedSections = navSections.filter(s => !bookmarks.includes(s.id));
+
+  // Section index lookup for number badges
+  const sectionIndex = (id: string) => {
+    const idx = navSections.findIndex(s => s.id === id);
+    return idx >= 0 ? String(idx + 1).padStart(2, '0') : '';
+  };
 
   return (
     <nav className="flex flex-col gap-1" aria-label="Navigation du livre">
@@ -194,10 +205,16 @@ function NavLinks({
                       : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
                   }`}
                 >
+                  {sidebarOpen && <span className="nav-section-number">{sectionIndex(section.id)}</span>}
                   <Icon className={`size-4 flex-shrink-0 transition-colors ${isActive ? 'text-[var(--gold-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--gold-dark)]'}`} />
                   <span className={`font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-wide truncate ${!sidebarOpen ? 'hidden' : ''}`}>
                     {section.label}
                   </span>
+                  {sidebarOpen && readingTimes[section.id] && (
+                    <span className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] ml-auto mr-1 flex-shrink-0">
+                      {readingTimes[section.id]} min
+                    </span>
+                  )}
                   {visited && !sidebarOpen && (
                     <span className="mx-auto w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" />
                   )}
@@ -256,10 +273,16 @@ function NavLinks({
                   : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
               }`}
             >
+              {sidebarOpen && <span className="nav-section-number">{sectionIndex(section.id)}</span>}
               <Icon className={`size-4 flex-shrink-0 transition-colors ${isActive ? 'text-[var(--gold-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--gold-dark)]'}`} />
               <span className={`font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-wide truncate ${!sidebarOpen ? 'hidden' : ''}`}>
                 {section.label}
               </span>
+              {sidebarOpen && readingTimes[section.id] && (
+                <span className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] ml-auto mr-1 flex-shrink-0">
+                  {readingTimes[section.id]} min
+                </span>
+              )}
               {visited && !sidebarOpen && (
                 <span className="mx-auto w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" />
               )}
@@ -351,6 +374,8 @@ export default function Home() {
   const [noteSectionId, setNoteSectionId] = useState('');
   const [noteText, setNoteText] = useState('');
   const [backupOpen, setBackupOpen] = useState(false);
+  const { focusMode, toggleFocusMode, exitFocusMode } = useFocusMode();
+  const { readingTimes, totalReadingTime, refreshReadingTimes } = useReadingTime();
   const isDesktop = useSyncExternalStore(
     (cb) => { window.addEventListener('resize', cb); return () => window.removeEventListener('resize', cb); },
     () => window.innerWidth >= 1024,
@@ -410,6 +435,8 @@ export default function Home() {
 
     const revealElements = document.querySelectorAll('.section-reveal');
     revealElements.forEach((el) => observer.observe(el));
+    // Also compute reading times once after sections are rendered
+    refreshReadingTimes();
     return () => observer.disconnect();
   }, []);
 
@@ -532,6 +559,13 @@ export default function Home() {
         return;
       }
 
+      // F key toggles focus mode
+      if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        toggleFocusMode();
+        return;
+      }
+
       // Arrow navigation between sections
       const currentIdx = navSections.findIndex(s => s.id === activeSection);
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
@@ -561,7 +595,7 @@ export default function Home() {
   }, [searchOpen, statsOpen, exportOpen, shortcutsOpen, noteDialogOpen, backupOpen, activeSection, scrollToSection, closeAllDialogs]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className={`min-h-screen flex flex-col${focusMode ? ' focus-active' : ''}`}>
       {/* ─── Continue Reading Banner ─── */}
       {showContinue && (
         <ContinueBanner onContinue={restoreScrollPosition} onDismiss={dismissContinue} />
@@ -569,7 +603,7 @@ export default function Home() {
 
       {/* ─── Desktop Sidebar ─── */}
       <aside
-        className="no-print hidden lg:flex flex-col fixed left-0 top-0 bottom-0 z-40 transition-all duration-300"
+        className={`no-print${focusMode ? ' hidden' : ' hidden lg:flex'} flex-col fixed left-0 top-0 bottom-0 z-40 transition-all duration-300`}
         style={{
           width: sidebarOpen ? 256 : 60,
           background: 'linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)',
@@ -623,6 +657,14 @@ export default function Home() {
               </button>
             )}
             <button
+              onClick={toggleFocusMode}
+              className={`p-1.5 rounded-md transition-colors ${focusMode ? 'text-[var(--gold-primary)]' : 'text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]'}`}
+              aria-label={focusMode ? 'Quitter le mode focus' : 'Mode focus'}
+              title={focusMode ? 'Quitter le mode focus (F)' : 'Mode focus (F)'}
+            >
+              {focusMode ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
+            <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
               aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
@@ -644,6 +686,7 @@ export default function Home() {
             sidebarOpen={sidebarOpen}
             hasNote={hasNote}
             isSectionCompleted={isSectionCompleted}
+            readingTimes={readingTimes}
           />
         </div>
 
@@ -719,11 +762,11 @@ export default function Home() {
       <main
         className="flex-1 transition-all duration-300"
         style={{
-          marginLeft: isDesktop ? (sidebarOpen ? 256 : 60) : 0,
+          marginLeft: (isDesktop && !focusMode) ? (sidebarOpen ? 256 : 60) : 0,
         }}
       >
         {/* ─── Mobile Header ─── */}
-        <header className="no-print lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] transition-all duration-300"
+        <header className={`no-print lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)] transition-all duration-300${focusMode ? ' hidden' : ''}`}
           style={{
             background: isScrolled ? 'rgba(13,17,23,0.92)' : 'transparent',
             backdropFilter: isScrolled ? 'blur(12px)' : 'none',
@@ -789,6 +832,7 @@ export default function Home() {
                     sidebarOpen={true}
                     hasNote={hasNote}
                     isSectionCompleted={isSectionCompleted}
+                    readingTimes={readingTimes}
                   />
                 </div>
                 {/* Mobile footer progress */}
@@ -806,24 +850,42 @@ export default function Home() {
         </header>
 
         {/* ─── Daily Inspiration Widget ─── */}
-        <DailyInspiration />
+        {!focusMode && <DailyInspiration />}
 
         {/* ─── Progress Message Widget ─── */}
-        <ProgressMessage
+        {!focusMode && <ProgressMessage
           sectionProgress={sectionProgress}
           completionCount={completionCount}
           totalSections={navSections.length}
           currentStreak={streaks.current}
-        />
+        />}
+
+        {/* ─── Focus Mode Ambient Glow ─── */}
+        {focusMode && (
+          <div
+            className="pointer-events-none fixed inset-0 z-0"
+            style={{
+              background: 'radial-gradient(ellipse at 50% 50%, rgba(201,162,39,0.03) 0%, rgba(77,28,107,0.02) 40%, transparent 70%)',
+            }}
+          />
+        )}
 
         {/* ─── Book Container ─── */}
+        <div className={`mx-auto book-container-gradient${focusMode ? ' max-w-[720px]' : ' max-w-[960px]'}`}>
         <div
-          className="max-w-[960px] mx-auto bg-gradient-to-b from-[var(--bg-secondary)] to-[var(--bg-primary)] rounded-md overflow-hidden relative z-10 shadow-[var(--shadow-deep)]"
+          className={`bg-gradient-to-b from-[var(--bg-secondary)] to-[var(--bg-primary)] rounded-md overflow-hidden relative z-10 shadow-[var(--shadow-deep)]${focusMode ? ' focus-glow' : ''}`}
           style={{ fontSize: `${fontSize.size}px` }}
         >
           <div className="section-reveal" data-reveal-index="0"><CoverPage /></div>
           <div className="section-reveal" data-reveal-index="1"><WarningPage /></div>
           <div className="section-reveal" data-reveal-index="2"><TableOfContents /></div>
+          {totalReadingTime > 0 && (
+            <div className="px-6 md:px-[65px] py-2 text-center">
+              <p className="font-[family-name:var(--font-inter)] text-[11px] text-[var(--text-muted)] tracking-wider">
+                ⏱ Temps de lecture estimé : <span className="text-[var(--gold-primary)] font-semibold">{totalReadingTime} min</span>
+              </p>
+            </div>
+          )}
           <div className="section-reveal" data-reveal-index="3"><Introduction /></div>
           <div className="section-reveal" data-reveal-index="4"><PartEA_PointNoir /></div>
           <div className="section-reveal" data-reveal-index="5"><PartEB_NomsDivins /></div>
@@ -834,6 +896,7 @@ export default function Home() {
           <div className="section-reveal" data-reveal-index="10"><PartCC_Programme40Jours /></div>
           <div className="section-reveal" data-reveal-index="11"><Annexes /></div>
           <div className="section-reveal" data-reveal-index="12"><BackCover /></div>
+        </div>
         </div>
 
         {/* ─── Section Note Buttons Overlay ─── */}
@@ -854,12 +917,25 @@ export default function Home() {
 
         {/* ─── Footer ─── */}
         <footer className="text-center py-8 px-4 mt-auto">
-          <div className="footer-ornament">
-            <span className="footer-ornament-diamond">✦</span>
+          <div className="footer-ornament-elaborate">
+            {/* Diamond chain pattern */}
+            <div className="footer-ornament-chain">
+              <span>✦</span>
+              <span>·</span>
+              <span>✦</span>
+              <span>·</span>
+              <span>✦</span>
+            </div>
+            {/* Main ornament lines with center symbol */}
+            <div className="footer-ornament-lines">
+              <span className="footer-ornament-center">✦</span>
+            </div>
           </div>
-          <p className="font-[family-name:var(--font-inter)] text-[10px] text-[var(--text-muted)] tracking-[3px] uppercase">
-            L&apos;Alchimie du Miroir — Niveau 3 : Maîtrise
-          </p>
+          <div className="footer-text-wrapper">
+            <p className="font-[family-name:var(--font-inter)] text-[10px] text-[var(--text-muted)] tracking-[3px] uppercase">
+              L&apos;Alchimie du Miroir — Niveau 3 : Maîtrise
+            </p>
+          </div>
           <p className="font-[family-name:var(--font-cormorant)] text-xs text-[var(--text-muted)] mt-1 italic">
             Guide interactif de spiritualité islamique
           </p>
@@ -867,7 +943,7 @@ export default function Home() {
       </main>
 
       {/* ─── Mobile Bottom Navigation Bar ─── */}
-      <nav className="mobile-bottom-nav no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around h-[60px] border-t border-[var(--border-subtle)]"
+      <nav className={`mobile-bottom-nav no-print lg:hidden fixed bottom-0 left-0 right-0 z-40 flex items-center justify-around h-[60px] border-t border-[var(--border-subtle)]${focusMode ? ' hidden' : ''}`}
         style={{ background: 'rgba(13,17,23,0.95)', backdropFilter: 'blur(12px) saturate(180%)' }}
       >
         <button
@@ -900,6 +976,25 @@ export default function Home() {
         </button>
       </nav>
 
+      {/* ─── Focus Mode Exit Button ─── */}
+      {focusMode && (
+        <button
+          onClick={exitFocusMode}
+          className="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 px-5 py-2.5 rounded-full border border-[var(--border-subtle)] font-[family-name:var(--font-inter)] text-[11px] text-[var(--text-secondary)] tracking-wider uppercase transition-all hover:text-[var(--gold-primary)] hover:border-[var(--gold-primary)]"
+          style={{
+            background: 'rgba(13,17,23,0.9)',
+            backdropFilter: 'blur(12px)',
+          }}
+          aria-label="Quitter le mode focus"
+        >
+          <X className="size-3.5" />
+          Quitter le mode focus
+        </button>
+      )}
+
+      {/* ─── Quick Practice Launch ─── */}
+      {!focusMode && <QuickPracticeLaunch onNavigate={scrollToSection} />}
+
       {/* ─── Floating Mobile TOC Button ─── */}
       <button
         onClick={(e) => {
@@ -910,18 +1005,21 @@ export default function Home() {
           setTimeout(() => ripple.remove(), 500);
           scrollToTop();
         }}
-        className={`no-print lg:hidden fixed bottom-[76px] right-6 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] shadow-[0_4px_20px_rgba(201,162,39,0.3)] flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 back-to-top-btn ${
+        className={`no-print lg:hidden fixed bottom-[76px] right-6 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] flex items-center justify-center back-to-top-btn ${
           showBackToTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
         }`}
         aria-label="Retour en haut"
       >
-        <ChevronLeft className="size-5 rotate-90" />
+        <svg className="back-to-top-progress-ring" width="54" height="54" viewBox="0 0 54 54">
+          <circle cx="27" cy="27" r="25" />
+        </svg>
+        <ChevronLeft className="size-5 rotate-90 relative z-10" />
       </button>
 
       {/* ─── Scroll Progress Indicator ─── */}
       <div className="no-print fixed top-0 left-0 right-0 z-50 h-[2px]">
         <div
-          className="h-full bg-gradient-to-r from-[var(--mystic-indigo)] via-[var(--gold-primary)] to-[var(--divine-cyan)] transition-all duration-150"
+          className="h-full bg-gradient-to-r from-[var(--gold-dark)] via-[var(--gold-primary)] to-[var(--gold-light)] transition-all duration-150"
           id="scroll-progress"
           style={{ width: '0%' }}
         />

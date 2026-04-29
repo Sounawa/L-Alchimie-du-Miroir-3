@@ -603,3 +603,32 @@ Stage Summary:
 - `bun run build` compiles successfully with static prerendering
 - Total hooks: 8 (useTimer, useReadingProgress, useBookmarks, useTheme, usePracticeStats, useFontSize, useNotes, useSectionCompletion)
 - Total components: 28+ (13 content sections, 14 feature/utility components)
+
+---
+Task ID: 11a
+Agent: frontend-styling-expert
+Task: Round 5 styling improvements
+
+Work Log:
+- 1. Custom Selection Colors: Added `::selection` and `::-moz-selection` pseudo-elements with gold-tinted background (rgba(201,162,39,0.35) dark / rgba(155,123,44,0.3) light)
+- 2. Enhanced Scroll Progress Bar: Added `.scroll-progress-complete` gold shimmer sweep animation (scrollShimmer keyframe) when scroll reaches 90%+, height increases to 3px with brightness boost
+- 3. Animated Gradient Border on Book Container: Created `.book-container-gradient` class with `@property --book-border-angle` CSS Houdini custom property, conic-gradient rotating border (12s cycle) using gold and mystic-indigo colors at low opacity, inner glow via `::after` pseudo-element, light theme variants
+- 4. Enhanced Dialog Styling: Added `[data-radix-overlay]` backdrop blur (8px saturate(150%)) for Sheet/Dialog overlays, `@keyframes dialogBorderGlow` animation on dialog open (gold border fades in then settles), light theme variants with adjusted blur and shadow
+- 5. Daily Inspiration Enhancement: Added `.daily-refresh-btn` class with hover gold glow box-shadow and rotate animation on the SVG icon, added `.daily-inspiration-arabic` class with enhanced text-shadow and font-feature-settings for ligature rendering
+- 6. Section Number Badges: Added `<span className="nav-section-number">` elements (01-13) to NavLinks component in page.tsx, shown only when sidebar is expanded, styled with monospace font (JetBrains Mono/Fira Code fallback), muted opacity, gold highlight on active state, light theme variants
+- 7. Improved Footer Ornament: Replaced simple footer ornament with elaborate multi-layer design: `.footer-ornament-elaborate` container with diamond chain pattern (✦·✦·✦), `.footer-ornament-lines` with flanking gradient lines and center diamond, `.footer-text-wrapper` with gold gradient line flanking footer text, light theme variants for all elements
+- 8. Enhanced Back-to-Top Button: Removed inline shadow classes (now in CSS `.back-to-top-btn`), added SVG circular progress ring (`.back-to-top-progress-ring`) around button with 54×54 viewBox, enhanced gold glow shadow on hover with cubic-bezier transitions, light theme variants
+- 9. Smooth Theme Transition: Added global `transition: background-color 0.4s, border-color 0.3s, color 0.3s, box-shadow 0.3s` on body and all descendants (excluding script/style/canvas/video/img/svg), added `body.no-transition` utility class to disable transitions when needed, specific faster transitions on aside/header/footer/main/dialog/nav
+- 10. Better Tooltip Styling: Enhanced shadcn/ui Tooltip styling with gradient background, gold border (var(--border-glow)), 8px border-radius, gold box-shadow, `@keyframes tooltipFadeIn` entrance animation, arrow color matching for all sides, light theme variants with adjusted border/shadow
+
+Files modified:
+- globals.css: ~480 lines added (Round 5 section with 10 improvement areas, 5 new @keyframes, 1 @property)
+- page.tsx: book-container-gradient wrapper, footer ornament redesign, back-to-top SVG progress ring, section number badges in NavLinks, scroll progress bar color update
+- DailyInspiration.tsx: daily-refresh-btn and daily-inspiration-arabic classes
+
+Stage Summary:
+- All 10 styling improvements implemented across 3 files
+- 0 new lint errors introduced (pre-existing useReadingTime.ts error unrelated)
+- npx eslint passes clean on page.tsx, globals.css, DailyInspiration.tsx
+- All colors use CSS variables with light theme variants provided
+- No functionality broken — all interactive elements preserved

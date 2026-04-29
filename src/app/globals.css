@@ -143,6 +143,12 @@
   }
 }
 
+/* Fade-in (simple) for popover */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* Subtle shimmer sweep */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
@@ -2452,6 +2458,481 @@ input[type="radio"]:active {
   background: var(--gold-primary);
 }
 
+/* ═══════════════════════════════════════════════════════════
+   ROUND 5 STYLING IMPROVEMENTS
+   ═══════════════════════════════════════════════════════════ */
+
+/* ──────────────────────── 1. CUSTOM SELECTION COLORS ──────────────────────── */
+
+::selection {
+  background: rgba(201, 162, 39, 0.35);
+  color: var(--text-primary);
+  text-shadow: none;
+}
+
+::-moz-selection {
+  background: rgba(201, 162, 39, 0.35);
+  color: var(--text-primary);
+}
+
+.theme-light ::selection {
+  background: rgba(155, 123, 44, 0.3);
+  color: var(--text-primary);
+}
+
+.theme-light ::-moz-selection {
+  background: rgba(155, 123, 44, 0.3);
+  color: var(--text-primary);
+}
+
+/* ──────────────────────── 2. ENHANCED SCROLL PROGRESS ──────────────────────── */
+
+/* Gold shimmer sweep on scroll progress when at 90%+ */
+@keyframes scrollShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+#scroll-progress.scroll-progress-complete {
+  height: 3px !important;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.6) 25%,
+    rgba(201, 162, 39, 1) 50%,
+    rgba(212, 175, 55, 0.6) 75%,
+    transparent 100%
+  ) !important;
+  background-size: 200% 100% !important;
+  background-color: transparent !important;
+  animation: scrollShimmer 2s linear infinite, scrollProgressGlow 2s ease-in-out infinite;
+}
+
+.theme-light #scroll-progress.scroll-progress-complete {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(184, 151, 47, 0.5) 25%,
+    rgba(155, 123, 44, 1) 50%,
+    rgba(184, 151, 47, 0.5) 75%,
+    transparent 100%
+  ) !important;
+}
+
+/* ──────────────────────── 3. ANIMATED GRADIENT BORDER ON BOOK CONTAINER ──────────────────────── */
+
+@property --book-border-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes bookBorderRotate {
+  from { --book-border-angle: 0deg; }
+  to { --book-border-angle: 360deg; }
+}
+
+.book-container-gradient {
+  position: relative;
+  border-radius: 0.5rem;
+  overflow: visible;
+}
+
+/* Gradient border effect via pseudo-element */
+.book-container-gradient::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--book-border-angle, 0deg),
+    transparent 0%,
+    rgba(201, 162, 39, 0.15) 5%,
+    rgba(201, 162, 39, 0.25) 10%,
+    transparent 20%,
+    transparent 40%,
+    rgba(74, 28, 107, 0.12) 45%,
+    rgba(74, 28, 107, 0.18) 50%,
+    transparent 55%,
+    transparent 75%,
+    rgba(201, 162, 39, 0.15) 80%,
+    rgba(201, 162, 39, 0.25) 85%,
+    transparent 95%
+  );
+  animation: bookBorderRotate 12s linear infinite;
+  z-index: -1;
+  pointer-events: none;
+  /* Register custom property */
+  --book-border-angle: 0deg;
+}
+
+/* Subtle inner glow effect */
+.book-container-gradient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 40px rgba(201, 162, 39, 0.03);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.theme-light .book-container-gradient::before {
+  background: conic-gradient(
+    from var(--book-border-angle, 0deg),
+    transparent 0%,
+    rgba(155, 123, 44, 0.12) 5%,
+    rgba(155, 123, 44, 0.2) 10%,
+    transparent 20%,
+    transparent 40%,
+    rgba(91, 45, 142, 0.08) 45%,
+    rgba(91, 45, 142, 0.12) 50%,
+    transparent 55%,
+    transparent 75%,
+    rgba(155, 123, 44, 0.12) 80%,
+    rgba(155, 123, 44, 0.2) 85%,
+    transparent 95%
+  );
+}
+
+.theme-light .book-container-gradient::after {
+  box-shadow: inset 0 0 40px rgba(155, 123, 44, 0.02);
+}
+
+/* ──────────────────────── 4. ENHANCED DIALOG STYLING ──────────────────────── */
+
+/* Better backdrop blur for Sheet/Dialog overlays */
+[data-radix-overlay] {
+  backdrop-filter: blur(8px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(150%) !important;
+}
+
+.theme-light [data-radix-overlay] {
+  backdrop-filter: blur(12px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(120%) !important;
+}
+
+/* Subtle gold border glow on dialog open */
+@keyframes dialogBorderGlow {
+  0% { box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.05), 0 8px 40px rgba(0, 0, 0, 0.4); }
+  50% { box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.2), 0 8px 40px rgba(0, 0, 0, 0.4), 0 0 40px rgba(201, 162, 39, 0.08); }
+  100% { box-shadow: 0 0 0 1px rgba(201, 162, 39, 0.12), 0 8px 40px rgba(0, 0, 0, 0.4), 0 0 30px rgba(201, 162, 39, 0.05); }
+}
+
+[role="dialog"][data-state="open"] {
+  animation: dialogScaleIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both,
+             dialogBorderGlow 2s ease-in-out 0.25s 1 both !important;
+}
+
+.theme-light [role="dialog"][data-state="open"] {
+  animation: dialogScaleIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) both,
+             dialogBorderGlow 2s ease-in-out 0.25s 1 both !important;
+  box-shadow: 0 0 0 1px rgba(155, 123, 44, 0.15),
+              0 8px 40px rgba(44, 24, 16, 0.15) !important;
+}
+
+/* Sheet/Dialog content padding with gold accent line */
+[data-radix-popper-content-wrapper] [data-side] {
+  border-color: var(--border-glow) !important;
+}
+
+/* ──────────────────────── 5. DAILY INSPIRATION ENHANCEMENT ──────────────────────── */
+
+/* Pulse on refresh button */
+@keyframes refreshPulse {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(180deg); }
+}
+
+.daily-refresh-btn {
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.daily-refresh-btn:hover {
+  color: var(--gold-primary) !important;
+  background: rgba(201, 162, 39, 0.12) !important;
+  box-shadow: 0 0 12px rgba(201, 162, 39, 0.15);
+}
+
+.daily-refresh-btn:active {
+  transform: scale(0.9);
+}
+
+.daily-refresh-btn:hover svg {
+  animation: refreshPulse 0.6s ease-in-out;
+}
+
+/* Enhanced Arabic text in daily inspiration */
+.daily-inspiration-arabic {
+  text-shadow: 0 0 25px rgba(212, 175, 55, 0.12);
+ letter-spacing: 0.06em;
+ font-feature-settings: 'liga' 1, 'calt' 1;
+}
+
+/* ──────────────────────── 6. SECTION NUMBER BADGES ──────────────────────── */
+
+.nav-section-number {
+  font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Consolas', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-muted);
+  opacity: 0.45;
+  min-width: 18px;
+  text-align: center;
+  transition: opacity 0.2s ease, color 0.2s ease;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.nav-ripple-container:hover .nav-section-number {
+  opacity: 0.65;
+  color: var(--gold-dark);
+}
+
+.nav-ripple-container.bg-\[rgba\(201\,162\,39\,0\.12\)\] .nav-section-number,
+.nav-ripple-container.bg-\[rgba\(201\,162\,39\,0\.08\)\] .nav-section-number {
+  opacity: 0.7;
+  color: var(--gold-primary);
+}
+
+.theme-light .nav-section-number {
+  color: var(--text-muted);
+  opacity: 0.4;
+}
+
+.theme-light .nav-ripple-container:hover .nav-section-number {
+  opacity: 0.6;
+  color: var(--gold-dark);
+}
+
+/* ──────────────────────── 7. IMPROVED FOOTER ORNAMENT ──────────────────────── */
+
+/* Multi-layer footer ornament */
+.footer-ornament-elaborate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+}
+
+/* Top decorative line pair with flanking text */
+.footer-ornament-lines {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 80%;
+  max-width: 400px;
+}
+
+.footer-ornament-lines::before,
+.footer-ornament-lines::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(201, 162, 39, 0.25) 30%,
+    rgba(201, 162, 39, 0.5) 50%,
+    rgba(201, 162, 39, 0.25) 70%,
+    transparent
+  );
+}
+
+.footer-ornament-lines .footer-ornament-center {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--gold-primary);
+  opacity: 0.3;
+  font-size: 0.5rem;
+}
+
+/* Diamond chain pattern */
+.footer-ornament-chain {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  opacity: 0.2;
+}
+
+.footer-ornament-chain span {
+  color: var(--gold-primary);
+  font-size: 0.35rem;
+}
+
+/* Subtle gold gradient line flanking footer text */
+.footer-text-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: center;
+}
+
+.footer-text-wrapper::before,
+.footer-text-wrapper::after {
+  content: '';
+  width: 50px;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(201, 162, 39, 0.15),
+    transparent
+  );
+}
+
+/* Light theme footer ornament */
+.theme-light .footer-ornament-lines::before,
+.theme-light .footer-ornament-lines::after {
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(155, 123, 44, 0.2) 30%,
+    rgba(155, 123, 44, 0.35) 50%,
+    rgba(155, 123, 44, 0.2) 70%,
+    transparent
+  );
+}
+
+.theme-light .footer-text-wrapper::before,
+.theme-light .footer-text-wrapper::after {
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(155, 123, 44, 0.12),
+    transparent
+  );
+}
+
+/* ──────────────────────── 8. ENHANCED BACK-TO-TOP BUTTON ──────────────────────── */
+
+/* Circular progress ring around back-to-top */
+.back-to-top-progress-ring {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+ pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.back-to-top-progress-ring circle {
+ fill: none;
+  stroke: rgba(201, 162, 39, 0.4);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.2s ease;
+}
+
+.theme-light .back-to-top-progress-ring circle {
+  stroke: rgba(155, 123, 44, 0.35);
+}
+
+/* Enhanced glow on the back-to-top button */
+.back-to-top-btn {
+  box-shadow: 0 4px 20px rgba(201, 162, 39, 0.25),
+              0 0 30px rgba(201, 162, 39, 0.08) !important;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.3s ease !important;
+}
+
+.back-to-top-btn:hover {
+  box-shadow: 0 6px 30px rgba(201, 162, 39, 0.5),
+              0 0 50px rgba(201, 162, 39, 0.15) !important;
+}
+
+.theme-light .back-to-top-btn {
+  box-shadow: 0 4px 20px rgba(155, 123, 44, 0.2),
+              0 0 20px rgba(155, 123, 44, 0.06) !important;
+}
+
+/* ──────────────────────── 9. SMOOTH THEME TRANSITION ──────────────────────── */
+
+body,
+body *:not(script):not(style):not(canvas):not(video):not(img):not(svg) {
+  transition: background-color 0.4s ease,
+              border-color 0.3s ease,
+              color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* Exclude elements that should not animate on theme change */
+body.no-transition,
+body.no-transition *,
+body.no-transition *::before,
+body.no-transition *::after {
+  transition: none !important;
+}
+
+/* Specific elements that need faster theme transition */
+aside,
+header,
+footer,
+main,
+[data-radix-overlay],
+[role="dialog"],
+.mobile-bottom-nav {
+  transition: background-color 0.4s ease,
+              border-color 0.3s ease,
+              color 0.3s ease;
+}
+
+/* ──────────────────────── 10. BETTER TOOLTIP STYLING ──────────────────────── */
+
+/* Shadcn/ui Tooltip component styling */
+[data-state="delayed-open"][role="tooltip"],
+[data-state="instant-open"][role="tooltip"] {
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-card)) !important;
+  border: 1px solid var(--border-glow) !important;
+  color: var(--text-primary) !important;
+  font-family: 'Inter', sans-serif !important;
+  font-size: 0.7rem !important;
+  padding: 5px 10px !important;
+  border-radius: 8px !important;
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(201, 162, 39, 0.08),
+    0 0 12px rgba(201, 162, 39, 0.06) !important;
+ animation: tooltipFadeIn 0.15s ease-out !important;
+  letter-spacing: 0.02em;
+}
+
+@keyframes tooltipFadeIn {
+  from { opacity: 0; transform: translateY(2px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Tooltip arrow color */
+[data-side="top"]::after {
+  border-top-color: var(--bg-elevated) !important;
+}
+
+[data-side="bottom"]::after {
+  border-bottom-color: var(--bg-elevated) !important;
+}
+
+[data-side="left"]::after {
+  border-left-color: var(--bg-elevated) !important;
+}
+
+[data-side="right"]::after {
+  border-right-color: var(--bg-elevated) !important;
+}
+
+/* Light theme tooltip */
+.theme-light [data-state="delayed-open"][role="tooltip"],
+.theme-light [data-state="instant-open"][role="tooltip"] {
+ background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated)) !important;
+  border-color: rgba(155, 123, 44, 0.25) !important;
+  box-shadow:
+    0 4px 16px rgba(44, 24, 16, 0.12),
+    0 0 0 1px rgba(155, 123, 44, 0.08),
+    0 0 8px rgba(155, 123, 44, 0.04) !important;
+}
+
 /* ──────────────────────── MOBILE IMPROVEMENTS ──────────────────────── */
 
 @media (max-width: 1023px) {
@@ -2468,9 +2949,23 @@ input[type="radio"]:active {
   }
 }
 
+/* ──────────────────────── FOCUS MODE STYLES ──────────────────────── */
+
+.focus-active .focus-glow {
+  box-shadow:
+    0 0 40px rgba(201,162,39,0.04),
+    0 0 80px rgba(77,28,107,0.03),
+    0 0 120px rgba(201,162,39,0.02),
+    var(--shadow-deep);
+}
+
 /* ──────────────────────── PRINT STYLES ──────────────────────── */
 
 @media print {
+  .focus-active .focus-glow {
+    box-shadow: var(--shadow-deep);
+  }
+
   * {
     color-adjust: exact;
     -webkit-print-color-adjust: exact;
