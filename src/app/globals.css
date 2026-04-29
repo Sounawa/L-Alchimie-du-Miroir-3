@@ -328,29 +328,7 @@
     inset 0 -1px 0 rgba(77,28,107,0.1);
 }
 
-/* Exercise box shimmer border */
-.exercise-box {
-  position: relative;
-}
-
-.exercise-box::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    transparent 25%,
-    rgba(201,162,39,0.1) 50%,
-    transparent 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 8s ease-in-out infinite;
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* Glossary cards subtle inner glow on hover */
+/* Exercise box */
 /* Applied via the general card pattern */
 
 /* ──────────────────────── TEXTAREA & INPUT FOCUS STYLES ──────────────────────── */
