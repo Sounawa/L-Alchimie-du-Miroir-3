@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
+import { useState, useEffect, useCallback, useSyncExternalStore, useRef } from 'react';
 import {
   BookOpen, Moon, AlertTriangle, List, Home as HomeIcon, ChevronLeft, ChevronRight,
-  Sparkles, Heart, Waves, Star, Clock,
+  Sparkles, Heart, Waves, Star, Clock, Sun, Bookmark, BookmarkCheck,
 } from 'lucide-react';
 import {
   Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle,
@@ -14,6 +14,9 @@ import {
   PartED_EtatsSpirituels, PartCA_QiyamAlLayl, PartCB_SeanceNocturne,
   PartCC_Programme40Jours, Annexes, BackCover,
 } from '@/components/book/BookSections';
+import { useReadingProgress } from '@/hooks/useReadingProgress';
+import { useBookmarks } from '@/hooks/useBookmarks';
+import { useTheme } from '@/hooks/useTheme';
 
 /* ─── Navigation sections config ─── */
 const navSections = [
@@ -32,45 +35,234 @@ const navSections = [
   { id: 'quatrieme-de-couverture', label: 'Fin', icon: Star },
 ] as const;
 
-/* ─── NavLinks component (extracted to satisfy react-hooks/static-components) ─── */
+/* ─── Progress Ring Component ─── */
+function ProgressRing({ percentage, size = 36 }: { percentage: number; size?: number }) {
+  const strokeWidth = 3;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference * (1 - percentage / 100);
+
+  return (
+    <svg width={size} height={size} className="flex-shrink-0">
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="var(--border-subtle)"
+        strokeWidth={strokeWidth}
+      />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={radius}
+        fill="none"
+        stroke="var(--gold-primary)"
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        style={{ transition: 'stroke-dashoffset 0.5s ease-out' }}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+      />
+      <text
+        x={size / 2}
+        y={size / 2}
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill="var(--gold-primary)"
+        fontSize={9}
+        fontFamily="Inter, sans-serif"
+        fontWeight="600"
+      >
+        {percentage}%
+      </text>
+    </svg>
+  );
+}
+
+/* ─── NavLinks component ─── */
 function NavLinks({
   activeSection,
   onNavigate,
   onNav,
+  visitedSections,
+  bookmarks,
+  isBookmarked,
+  onToggleBookmark,
+  sidebarOpen,
 }: {
   activeSection: string;
   onNavigate: (id: string) => void;
   onNav?: () => void;
+  visitedSections: string[];
+  bookmarks: string[];
+  isBookmarked: (id: string) => boolean;
+  onToggleBookmark: (id: string) => void;
+  sidebarOpen: boolean;
 }) {
+  const bookmarkedSections = navSections.filter(s => bookmarks.includes(s.id));
+  const nonBookmarkedSections = navSections.filter(s => !bookmarks.includes(s.id));
+
   return (
     <nav className="flex flex-col gap-1" aria-label="Navigation du livre">
-      {navSections.map((section) => {
+      {/* Bookmarked sections */}
+      {bookmarkedSections.length > 0 && (
+        <>
+          <p className={`px-4 py-1.5 font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-[2px] uppercase ${!sidebarOpen ? 'text-center text-[7px]' : ''}`}>
+            Favoris
+          </p>
+          {bookmarkedSections.map((section) => {
+            const Icon = section.icon;
+            const isActive = activeSection === section.id;
+            const visited = visitedSections.includes(section.id);
+            return (
+              <div key={section.id} className="flex items-center group">
+                <button
+                  onClick={() => {
+                    onNavigate(section.id);
+                    onNav?.();
+                  }}
+                  className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 w-full ${
+                    isActive
+                      ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
+                  }`}
+                >
+                  <Icon className={`size-4 flex-shrink-0 transition-colors ${isActive ? 'text-[var(--gold-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--gold-dark)]'}`} />
+                  <span className={`font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-wide truncate ${!sidebarOpen ? 'hidden' : ''}`}>
+                    {section.label}
+                  </span>
+                  {visited && !sidebarOpen && (
+                    <span className="mx-auto w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" />
+                  )}
+                </button>
+                {sidebarOpen && (
+                  <div className="flex items-center gap-1 pr-2">
+                    {visited && !isBookmarked(section.id) && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" title="Visité" />
+                    )}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleBookmark(section.id);
+                      }}
+                      className="p-1 rounded transition-colors text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.1)] opacity-0 group-hover:opacity-100"
+                      aria-label={isBookmarked(section.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                    >
+                      {isBookmarked(section.id)
+                        ? <BookmarkCheck className="size-3.5" />
+                        : <Bookmark className="size-3.5" />}
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <div className="my-1 mx-4 border-t border-[var(--border-subtle)]" />
+        </>
+      )}
+
+      {/* All sections */}
+      <p className={`px-4 py-1.5 font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-[2px] uppercase ${!sidebarOpen ? 'text-center text-[7px]' : ''}`}>
+        Chapitres
+      </p>
+      {nonBookmarkedSections.map((section) => {
         const Icon = section.icon;
         const isActive = activeSection === section.id;
+        const visited = visitedSections.includes(section.id);
         return (
-          <button
-            key={section.id}
-            onClick={() => {
-              onNavigate(section.id);
-              onNav?.();
-            }}
-            className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 group w-full ${
-              isActive
-                ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
-                : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
-            }`}
-          >
-            <Icon className={`size-4 flex-shrink-0 transition-colors ${isActive ? 'text-[var(--gold-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--gold-dark)]'}`} />
-            <span className="font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-wide truncate">
-              {section.label}
-            </span>
-          </button>
+          <div key={section.id} className="flex items-center group">
+            <button
+              onClick={() => {
+                onNavigate(section.id);
+                onNav?.();
+              }}
+              className={`flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-all duration-200 w-full ${
+                isActive
+                  ? 'bg-[rgba(201,162,39,0.12)] text-[var(--gold-light)] border-l-2 border-[var(--gold-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-[rgba(255,255,255,0.03)] border-l-2 border-transparent'
+              }`}
+            >
+              <Icon className={`size-4 flex-shrink-0 transition-colors ${isActive ? 'text-[var(--gold-primary)]' : 'text-[var(--text-muted)] group-hover:text-[var(--gold-dark)]'}`} />
+              <span className={`font-[family-name:var(--font-inter)] text-[12px] font-medium tracking-wide truncate ${!sidebarOpen ? 'hidden' : ''}`}>
+                {section.label}
+              </span>
+              {visited && !sidebarOpen && (
+                <span className="mx-auto w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" />
+              )}
+            </button>
+            {sidebarOpen && (
+              <div className="flex items-center gap-1 pr-2">
+                {visited && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--success-sage)] flex-shrink-0" title="Visité" />
+                )}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleBookmark(section.id);
+                  }}
+                  className="p-1 rounded transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.1)] opacity-0 group-hover:opacity-100"
+                  aria-label={isBookmarked(section.id) ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+                >
+                  <Bookmark className="size-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
         );
       })}
     </nav>
   );
 }
 
+/* ─── Continue Reading Banner ─── */
+function ContinueBanner({ onContinue, onDismiss }: { onContinue: () => void; onDismiss: () => void }) {
+  return (
+    <div
+      className="no-print fixed top-0 left-0 right-0 z-50 flex items-center justify-center py-3 px-4"
+      style={{
+        background: 'linear-gradient(135deg, rgba(201,162,39,0.15) 0%, rgba(77,28,107,0.12) 100%)',
+        backdropFilter: 'blur(12px)',
+        borderBottom: '1px solid var(--border-glow)',
+        animation: 'slideDown 0.4s ease-out',
+      }}
+    >
+      <p className="font-[family-name:var(--font-inter)] text-xs text-[var(--text-secondary)] mr-4">
+        Reprendre votre lecture
+      </p>
+      <button
+        onClick={onContinue}
+        className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] font-[family-name:var(--font-inter)] text-[11px] font-semibold tracking-wider uppercase transition-all hover:scale-105 active:scale-95 mr-2"
+      >
+        Continuer
+      </button>
+      <button
+        onClick={onDismiss}
+        className="p-1.5 rounded-full text-[var(--text-muted)] hover:text-[var(--text-secondary)] transition-colors"
+        aria-label="Fermer"
+      >
+        <ChevronLeft className="size-4 rotate-90" />
+      </button>
+    </div>
+  );
+}
+
+/* ─── Theme Toggle ─── */
+function ThemeToggle({ isDark, toggle }: { isDark: boolean; toggle: () => void }) {
+  return (
+    <button
+      onClick={toggle}
+      className="p-2 rounded-lg transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+      aria-label={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
+      title={isDark ? 'Mode clair' : 'Mode sombre'}
+    >
+      {isDark ? <Sun className="size-4" /> : <Moon className="size-4" />}
+    </button>
+  );
+}
+
+/* ─── Main Page ─── */
 export default function Home() {
   const [activeSection, setActiveSection] = useState('cover');
   const isDesktop = useSyncExternalStore(
@@ -82,6 +274,15 @@ export default function Home() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+
+  // Custom hooks
+  const { progress, showContinue, sectionProgress, markSectionVisited, restoreScrollPosition, dismissContinue } = useReadingProgress(navSections);
+  const { bookmarks, isBookmarked, toggleBookmark } = useBookmarks();
+  const { theme, toggleTheme, isDark } = useTheme();
+
+  // Defensive: ensure arrays are never undefined during SSR/prerender
+  const visitedSections = progress?.visitedSections ?? [];
+  const safeBookmarks = bookmarks ?? [];
 
   /* ─── Track scroll position & active section ─── */
   useEffect(() => {
@@ -102,11 +303,12 @@ export default function Home() {
         }
       }
       setActiveSection(current);
+      markSectionVisited(current);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [markSectionVisited]);
 
   const scrollToSection = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -122,9 +324,13 @@ export default function Home() {
   }, []);
 
 
-
   return (
     <div className="min-h-screen flex flex-col">
+      {/* ─── Continue Reading Banner ─── */}
+      {showContinue && (
+        <ContinueBanner onContinue={restoreScrollPosition} onDismiss={dismissContinue} />
+      )}
+
       {/* ─── Desktop Sidebar ─── */}
       <aside
         className="no-print hidden lg:flex flex-col fixed left-0 top-0 bottom-0 z-40 transition-all duration-300"
@@ -149,26 +355,43 @@ export default function Home() {
               </p>
             </div>
           )}
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="ml-auto p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
-            aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          >
-            {sidebarOpen ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
-          </button>
+          <div className="ml-auto flex items-center gap-1">
+            <ThemeToggle isDark={isDark} toggle={toggleTheme} />
+            <button
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="p-1.5 rounded-md transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+              aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            >
+              {sidebarOpen ? <ChevronLeft className="size-4" /> : <ChevronRight className="size-4" />}
+            </button>
+          </div>
         </div>
 
         {/* Nav Links */}
         <div className="flex-1 overflow-y-auto py-3 px-2 scrollbar-thin" style={{ scrollbarWidth: 'thin' }}>
-          <NavLinks activeSection={activeSection} onNavigate={scrollToSection} />
+          <NavLinks
+            activeSection={activeSection}
+            onNavigate={scrollToSection}
+            visitedSections={visitedSections}
+            bookmarks={safeBookmarks}
+            isBookmarked={isBookmarked}
+            onToggleBookmark={toggleBookmark}
+            sidebarOpen={sidebarOpen}
+          />
         </div>
 
         {/* Sidebar Footer */}
         {sidebarOpen && (
-          <div className="px-4 py-4 border-t border-[var(--border-subtle)]">
+          <div className="px-4 py-4 border-t border-[var(--border-subtle)] flex items-center justify-between">
             <p className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-widest uppercase">
               Guide Interactif
             </p>
+            <ProgressRing percentage={sectionProgress} size={32} />
+          </div>
+        )}
+        {!sidebarOpen && (
+          <div className="px-2 py-3 border-t border-[var(--border-subtle)] flex justify-center">
+            <ProgressRing percentage={sectionProgress} size={28} />
           </div>
         )}
       </aside>
@@ -199,37 +422,58 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Mobile Nav Sheet */}
-          <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-            <SheetTrigger asChild>
-              <button
-                className="p-2 rounded-lg transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
-                aria-label="Open navigation"
+          <div className="flex items-center gap-2">
+            <ThemeToggle isDark={isDark} toggle={toggleTheme} />
+            {/* Mobile Nav Sheet */}
+            <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+              <SheetTrigger asChild>
+                <button
+                  className="p-2 rounded-lg transition-colors text-[var(--text-muted)] hover:text-[var(--gold-primary)] hover:bg-[rgba(201,162,39,0.08)]"
+                  aria-label="Open navigation"
+                >
+                  <BookOpen className="size-5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent
+                side="left"
+                className="w-[280px] p-0"
+                style={{
+                  background: 'linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)',
+                  borderRight: '1px solid var(--border-subtle)',
+                }}
               >
-                <BookOpen className="size-5" />
-              </button>
-            </SheetTrigger>
-            <SheetContent
-              side="left"
-              className="w-[280px] p-0"
-              style={{
-                background: 'linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%)',
-                borderRight: '1px solid var(--border-subtle)',
-              }}
-            >
-              <SheetHeader className="px-5 py-5 border-b border-[var(--border-subtle)]">
-                <SheetTitle className="font-[family-name:var(--font-amiri)] text-lg text-[var(--gold-primary)] flex items-center gap-2">
-                  <span>🌙</span> Alchimie du Miroir
-                </SheetTitle>
-                <p className="font-[family-name:var(--font-inter)] text-[10px] text-[var(--text-muted)] tracking-[2px] uppercase">
-                  Table des Matières — Niveau 3
-                </p>
-              </SheetHeader>
-              <div className="py-3 px-3 overflow-y-auto max-h-[calc(100vh-120px)]">
-                <NavLinks activeSection={activeSection} onNavigate={scrollToSection} onNav={() => setMobileNavOpen(false)} />
-              </div>
-            </SheetContent>
-          </Sheet>
+                <SheetHeader className="px-5 py-5 border-b border-[var(--border-subtle)]">
+                  <SheetTitle className="font-[family-name:var(--font-amiri)] text-lg text-[var(--gold-primary)] flex items-center gap-2">
+                    <span>🌙</span> Alchimie du Miroir
+                  </SheetTitle>
+                  <p className="font-[family-name:var(--font-inter)] text-[10px] text-[var(--text-muted)] tracking-[2px] uppercase">
+                    Table des Matières — Niveau 3
+                  </p>
+                </SheetHeader>
+                <div className="py-3 px-3 overflow-y-auto max-h-[calc(100vh-120px)]">
+                  <NavLinks
+                    activeSection={activeSection}
+                    onNavigate={scrollToSection}
+                    onNav={() => setMobileNavOpen(false)}
+                    visitedSections={visitedSections}
+                    bookmarks={safeBookmarks}
+                    isBookmarked={isBookmarked}
+                    onToggleBookmark={toggleBookmark}
+                    sidebarOpen={true}
+                  />
+                </div>
+                {/* Mobile footer progress */}
+                <div className="absolute bottom-0 left-0 right-0 px-5 py-4 border-t border-[var(--border-subtle)] flex items-center justify-between"
+                  style={{ background: 'var(--bg-secondary)' }}
+                >
+                  <p className="font-[family-name:var(--font-inter)] text-[9px] text-[var(--text-muted)] tracking-widest uppercase">
+                    Progression
+                  </p>
+                  <ProgressRing percentage={sectionProgress} size={32} />
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </header>
 
         {/* ─── Book Container ─── */}

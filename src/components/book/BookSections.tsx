@@ -1,6 +1,7 @@
 'use client';
 
 import MeditationTimer from './MeditationTimer';
+import DhikrCounter from './DhikrCounter';
 import { useState } from 'react';
 import { AlertTriangle, BookOpen, Star, Heart, Moon, Sun, Shield, Eye, Sparkles, ChevronRight } from 'lucide-react';
 
@@ -8,7 +9,7 @@ import { AlertTriangle, BookOpen, Star, Heart, Moon, Sun, Shield, Eye, Sparkles,
 
 function OrnamentDivider({ symbol = '✦ ✦ ✦' }: { symbol?: string }) {
   return (
-    <div className="ornament-divider text-center my-12 text-2xl text-[var(--gold-primary)] opacity-35 tracking-[18px] select-none">
+    <div className="ornament-divider text-center my-12 text-2xl text-[var(--gold-primary)] opacity-40 tracking-[18px] select-none">
       {symbol}
     </div>
   );
@@ -19,6 +20,7 @@ function SectionHeading({ id, title }: { id: string; title: string }) {
     <h2
       id={id}
       className="font-[family-name:var(--font-amiri)] text-3xl md:text-4xl text-[var(--gold-primary)] mb-6 border-l-4 border-[var(--mystic-indigo)] pl-5 py-1"
+      style={{ textShadow: '0 0 30px rgba(201,162,39,0.15)', letterSpacing: '0.02em' }}
     >
       {title}
     </h2>
@@ -27,7 +29,10 @@ function SectionHeading({ id, title }: { id: string; title: string }) {
 
 function SubHeading({ title }: { title: string }) {
   return (
-    <h3 className="font-[family-name:var(--font-amiri)] text-xl md:text-2xl text-[var(--gold-light)] mt-8 mb-4">
+    <h3
+      className="font-[family-name:var(--font-amiri)] text-xl md:text-2xl text-[var(--gold-light)] mt-8 mb-4"
+      style={{ textShadow: '0 0 20px rgba(212,175,55,0.1)', letterSpacing: '0.015em' }}
+    >
       {title}
     </h3>
   );
@@ -101,7 +106,7 @@ function ExerciseBox({ title = 'Exercice Pratique', children }: { title?: string
 function WritingArea({ placeholder = 'Écrivez vos réflexions ici...', rows = 5 }: { placeholder?: string; rows?: number }) {
   return (
     <textarea
-      className="writing-area w-full min-h-[140px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[10px] p-[18px] text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-base resize-y outline-none transition-all focus:border-solid focus:shadow-[0_0_0_3px_rgba(201,162,39,0.15)]"
+      className="writing-area w-full min-h-[140px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[10px] p-[18px] text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-base resize-y outline-none transition-all duration-300 focus:border-solid"
       placeholder={placeholder}
       rows={rows}
     />
@@ -150,19 +155,20 @@ function MunajatBox({ title, children }: { title: string; children: React.ReactN
 
 function PhaseCard({ icon, title, description }: { icon: React.ReactNode; title: string; description: string }) {
   return (
-    <div className="phase-card bg-[rgba(28,33,40,0.6)] border border-[var(--border-subtle)] rounded-2xl p-[26px] text-center transition-all duration-400 hover:-translate-y-1.5 hover:border-[var(--mystic-indigo)] hover:shadow-[0_12px_35px_rgba(77,28,107,0.25)]">
-      <div className="text-4xl mb-4">{icon}</div>
-      <h4 className="font-[family-name:var(--font-amiri)] text-lg text-[var(--gold-light)] mb-2">{title}</h4>
+    <div className="phase-card bg-gradient-to-b from-[rgba(28,33,40,0.8)] to-[rgba(22,27,34,0.9)] border border-[var(--border-subtle)] rounded-2xl p-[26px] text-center transition-all duration-400 hover:-translate-y-1.5 hover:border-[var(--mystic-indigo)] hover:shadow-[0_12px_35px_rgba(77,28,107,0.25),inset_0_1px_0_rgba(201,162,39,0.08)]">
+      <div className="text-4xl mb-4 transition-transform duration-400 hover:scale-110">{icon}</div>
+      <h4 className="font-[family-name:var(--font-amiri)] text-lg text-[var(--gold-light)] mb-2" style={{ textShadow: '0 0 15px rgba(212,175,55,0.1)' }}>{title}</h4>
       <p className="font-[family-name:var(--font-cormorant)] text-sm text-[var(--text-muted)] leading-relaxed">{description}</p>
     </div>
   );
 }
 
-function PageSection({ id, children, className = '' }: { id: string; children: React.ReactNode; className?: string }) {
+function PageSection({ id, children, className = '', style }: { id: string; children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   return (
     <section
       id={id}
       className={`page-section px-6 md:px-[65px] py-[50px] md:py-[70px] border-b border-[var(--border-subtle)] relative ${className}`}
+      style={style}
     >
       {children}
     </section>
@@ -774,6 +780,13 @@ export function PartEC_DhikrCoeur() {
         initialMinutes={20}
       />
 
+      {/* ── Dhikr Counter (Tasbīh) ── */}
+      <DhikrCounter
+        label="Dhikr du Cœur"
+        dhikrPhrase="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"
+        defaultTarget={33}
+      />
+
       <ExerciseBox title="Exercice : Carnet du Dhikr">
         <div className="space-y-6 mt-2">
           <div>
@@ -838,7 +851,7 @@ export function PartED_EtatsSpirituels() {
     {
       name: 'Qabḍ',
       title: 'La Contraction',
-      icon: ' a⬇️',
+      icon: '⬇️',
       description: 'Le Qabḍ est un état de contraction spirituelle où le serviteur se sent distant de Dieu. C\'est une épreuve de purification.',
       signs: ['Sécheresse spirituelle et désolation', 'Difficulté à se concentrer en prière', 'Sensation d\'abandon divin', 'Les péchés passés resurgissent avec force'],
       conseil: 'Le Qabḍ est un cadeau déguisé en épreuve. C\'est Dieu qui vous purifie. Ne désespérez pas — après la contraction vient l\'expansion (Baṣṭ).',
@@ -868,7 +881,7 @@ export function PartED_EtatsSpirituels() {
       </QuoteBlock>
 
       {states.map((state) => (
-        <div key={state.name} className="my-8 bg-[rgba(28,33,40,0.6)] border border-[var(--border-subtle)] rounded-2xl overflow-hidden transition-all duration-300 hover:border-[var(--mystic-indigo)] hover:shadow-[0_8px_25px_rgba(77,28,107,0.2)]">
+        <div key={state.name} className="my-8 bg-gradient-to-b from-[rgba(28,33,40,0.8)] to-[rgba(22,27,34,0.9)] border border-[var(--border-subtle)] rounded-2xl overflow-hidden transition-all duration-300 hover:border-[var(--mystic-indigo)] hover:shadow-[0_8px_25px_rgba(77,28,107,0.2),inset_0_1px_0_rgba(201,162,39,0.06)] hover:-translate-y-0.5">
           <div className="bg-gradient-to-r from-[rgba(77,28,107,0.3)] to-[rgba(201,162,39,0.1)] px-6 py-4 flex items-center gap-3">
             <span className="text-2xl">{state.icon}</span>
             <div>
@@ -1280,7 +1293,7 @@ export function Annexes() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-6">
         {glossary.map((item, i) => (
-          <div key={i} className="bg-[rgba(28,33,40,0.6)] border border-[var(--border-subtle)] rounded-xl p-5 transition-all duration-300 hover:border-[var(--gold-primary)] hover:shadow-[0_4px_15px_rgba(201,162,39,0.1)]">
+          <div key={i} className="bg-gradient-to-b from-[rgba(28,33,40,0.7)] to-[rgba(22,27,34,0.8)] border border-[var(--border-subtle)] rounded-xl p-5 transition-all duration-300 hover:border-[var(--gold-primary)] hover:shadow-[0_4px_15px_rgba(201,162,39,0.1),inset_0_1px_0_rgba(201,162,39,0.06)] hover:-translate-y-0.5">
             <div className="flex items-center gap-3 mb-2">
               <span className="font-[family-name:var(--font-naskh)] text-[20px] text-[var(--gold-light)]">{item.arabic}</span>
               <span className="font-[family-name:var(--font-inter)] text-sm font-semibold text-[var(--text-primary)]">{item.term}</span>
