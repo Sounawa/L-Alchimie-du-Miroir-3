@@ -121,8 +121,8 @@ function NumberedSteps({ steps }: { steps: string[] }) {
 
 function ExerciseBox({ title = 'Exercice Pratique', children }: { title?: string; children: React.ReactNode }) {
   return (
-    <div className="exercise-box bg-gradient-to-b from-[rgba(28,33,40,0.8)] to-[rgba(22,27,34,0.9)] border-2 border-[var(--gold-primary)] rounded-[20px] pt-10 pb-10 px-10 my-8 relative shadow-[0_8px_30px_rgba(0,0,0,0.3),var(--shadow-gold)]">
-      <div className="exercise-label absolute -top-3 left-6 bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] px-5 py-1.5 rounded-[20px] font-[family-name:var(--font-inter)] text-[10px] font-bold tracking-[1.5px] uppercase shadow-[0_2px_8px_rgba(201,162,39,0.3)]">
+    <div className="exercise-box bg-gradient-to-b from-[rgba(28,33,40,0.8)] to-[rgba(22,27,34,0.9)] border-2 border-[var(--gold-primary)] rounded-[20px] p-8 my-8 shadow-[0_8px_30px_rgba(0,0,0,0.3),var(--shadow-gold)]">
+      <div className="exercise-label mb-6 inline-block bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] px-5 py-1.5 rounded-[16px] font-[family-name:var(--font-inter)] text-[10px] font-bold tracking-[1.5px] uppercase">
         ✍ {title}
       </div>
       {children}
