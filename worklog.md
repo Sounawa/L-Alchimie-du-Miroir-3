@@ -878,3 +878,32 @@ Stage Summary:
 - Exercise textareas are now 43% taller (200px vs 140px) with better padding
 - Lint passes clean: 0 errors / 0 warnings
 - No console errors after reload
+
+---
+Task ID: 12
+Agent: Main
+Task: Fix CollapsibleSection hydration mismatch + improve exercise bubble spacing
+
+Work Log:
+- Fixed CollapsibleSection hydration error in src/components/book/CollapsibleSection.tsx
+  - Root cause: getServerSnapshot() returned `true` (always collapsed) but client getSnapshot() returned `defaultCollapsed` (false) — causing SSR/client mismatch
+  - Fix: Changed getServerSnapshot() to return `defaultCollapsed` instead of hardcoded `true`, ensuring server and client start with the same initial state
+- Improved ExerciseBox component in src/components/book/BookSections.tsx:
+  - Container padding: `p-8` → `pt-12 pb-10 px-10` (more breathing room, especially top)
+  - Border radius: `rounded-[18px]` → `rounded-[20px]` (slightly rounder)
+  - Label badge: moved from `-top-3 left-7` to `-top-4 left-8` (further from edges)
+  - Label badge: `px-6 py-1.5` → `px-7 py-2` (bigger, more readable)
+  - Label badge: `text-[11px]` → `text-[12px]` (slightly larger text)
+  - Label badge: added `shadow-[0_2px_8px_rgba(201,162,39,0.3)]` (gold glow)
+- Improved WritingArea component:
+  - min-height: `min-h-[200px]` → `min-h-[260px]` (bigger writing zone)
+  - Padding: `p-5` → `p-6` (more internal padding)
+  - Border radius: `rounded-[12px]` → `rounded-[14px]`
+  - Default rows: `rows={6}` → `rows={8}`
+  - Added focus shadow: `focus:shadow-[0_0_0_3px_rgba(201,162,39,0.15)]`
+- Updated all 5 exercise sections' internal spacing: `space-y-6 mt-2` → `space-y-7 mt-4`
+
+Stage Summary:
+- Hydration mismatch resolved — server and client now agree on initial collapsible state
+- Exercise bubbles more spacious: larger padding, bigger text areas, label badge not flush with edges
+- All 5 exercises (Journal du Fana, Inversion Noms Divins, Carnet Dhikr, Reconnaissance États, Bilan 40 Jours) benefit from shared component changes

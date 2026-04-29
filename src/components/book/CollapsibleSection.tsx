@@ -31,7 +31,7 @@ function createCollapseStore(key: string, defaultCollapsed: boolean) {
   }
 
   function getServerSnapshot(): boolean {
-    return true; // always collapsed on server → no hydration mismatch
+    return defaultCollapsed; // match client initial value to prevent hydration mismatch
   }
 
   function toggle() {

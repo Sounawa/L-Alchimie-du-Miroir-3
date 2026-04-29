@@ -121,8 +121,8 @@ function NumberedSteps({ steps }: { steps: string[] }) {
 
 function ExerciseBox({ title = 'Exercice Pratique', children }: { title?: string; children: React.ReactNode }) {
   return (
-    <div className="exercise-box bg-gradient-to-b from-[rgba(28,33,40,0.8)] to-[rgba(22,27,34,0.9)] border-2 border-[var(--gold-primary)] rounded-[18px] p-8 my-8 relative shadow-[0_8px_30px_rgba(0,0,0,0.3),var(--shadow-gold)]">
-      <div className="exercise-label absolute -top-3 left-7 bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] px-6 py-1.5 rounded-[20px] font-[family-name:var(--font-inter)] text-[11px] font-bold tracking-[1.5px] uppercase">
+    <div className="exercise-box bg-gradient-to-b from-[rgba(28,33,40,0.8)] to-[rgba(22,27,34,0.9)] border-2 border-[var(--gold-primary)] rounded-[20px] pt-12 pb-10 px-10 my-8 relative shadow-[0_8px_30px_rgba(0,0,0,0.3),var(--shadow-gold)]">
+      <div className="exercise-label absolute -top-4 left-8 bg-gradient-to-br from-[var(--gold-primary)] to-[var(--gold-light)] text-[var(--bg-primary)] px-7 py-2 rounded-[20px] font-[family-name:var(--font-inter)] text-[12px] font-bold tracking-[1.5px] uppercase shadow-[0_2px_8px_rgba(201,162,39,0.3)]">
         ✍ {title}
       </div>
       {children}
@@ -130,11 +130,11 @@ function ExerciseBox({ title = 'Exercice Pratique', children }: { title?: string
   );
 }
 
-function WritingArea({ placeholder = 'Écrivez vos réflexions ici...', rows = 6 }: { placeholder?: string; rows?: number }) {
+function WritingArea({ placeholder = 'Écrivez vos réflexions ici...', rows = 8 }: { placeholder?: string; rows?: number }) {
   return (
     <div className="writing-area-wrapper relative">
       <textarea
-        className="writing-area w-full min-h-[200px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[12px] p-5 text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-base leading-relaxed resize-y outline-none transition-all duration-300 focus:border-solid"
+        className="writing-area w-full min-h-[260px] bg-[rgba(13,17,23,0.7)] border border-dashed border-[var(--gold-primary)] rounded-[14px] p-6 text-[var(--text-primary)] font-[family-name:var(--font-cormorant)] text-base leading-relaxed resize-y outline-none transition-all duration-300 focus:border-solid focus:shadow-[0_0_0_3px_rgba(201,162,39,0.15)]"
         placeholder={placeholder}
         rows={rows}
       />
@@ -616,7 +616,7 @@ export function PartEA_PointNoir() {
       />
 
       <ExerciseBox title="Exercice : Journal du Fana">
-        <div className="space-y-6 mt-2">
+        <div className="space-y-7 mt-4">
           <div>
             <label className="block font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)] uppercase tracking-wider mb-2">
               Date de la pratique
@@ -787,7 +787,7 @@ export function PartEB_NomsDivins() {
       </CollapsibleSection>
 
       <ExerciseBox title="Exercice : Inversion par les Noms Divins">
-        <div className="space-y-6 mt-2">
+        <div className="space-y-7 mt-4">
           <div>
             <label className="block font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)] uppercase tracking-wider mb-2">
               Défaut à transformer
@@ -932,7 +932,7 @@ export function PartEC_DhikrCoeur() {
       />
 
       <ExerciseBox title="Exercice : Carnet du Dhikr">
-        <div className="space-y-6 mt-2">
+        <div className="space-y-7 mt-4">
           <div>
             <label className="block font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)] uppercase tracking-wider mb-2">
               Date de la pratique
@@ -1070,7 +1070,7 @@ export function PartED_EtatsSpirituels() {
       />
 
       <ExerciseBox title="Exercice : Reconnaissance des États">
-        <div className="space-y-6 mt-2">
+        <div className="space-y-7 mt-4">
           <div>
             <label className="block font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)] uppercase tracking-wider mb-3">
               Quel(s) état(s) avez-vous déjà expérimenté ?
@@ -1387,7 +1387,7 @@ export function PartCC_Programme40Jours() {
       </div>
 
       <ExerciseBox title="Exercice : Bilan du Programme">
-        <div className="space-y-6 mt-2">
+        <div className="space-y-7 mt-4">
           <div>
             <label className="block font-[family-name:var(--font-inter)] text-xs text-[var(--text-muted)] uppercase tracking-wider mb-2">
               Date de début du programme
